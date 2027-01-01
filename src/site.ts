@@ -9,6 +9,9 @@ export const CONTACT_EMAIL = ''; // optional; GitHub is the contact route
 // A category ("hub") page is indexed only once it has this many checked apps.
 export const HUB_MIN = 3;
 
+// Categories. Adding one: add it here and to CLUSTER_LABEL (a test checks both agree).
+export const clusters = ['e-signature', 'scheduling', 'support-chat', 'crm', 'forms', 'project-tracking'] as const;
+
 export const CLUSTER_LABEL: Record<string, string> = {
   'e-signature': 'e-signature',
   scheduling: 'scheduling',
@@ -18,7 +21,8 @@ export const CLUSTER_LABEL: Record<string, string> = {
   'project-tracking': 'project-tracking',
 };
 
-export const url = (p: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${p.replace(/^\//, '')}`;
+// Site path under the configured base. `base` defaults to Astro's BASE_URL; tests pass it explicitly.
+export const url = (p: string, base: string = import.meta.env.BASE_URL) => `${base.replace(/\/$/, '')}/${p.replace(/^\//, '')}`;
 
 // Absolute URL for feeds, sitemap and structured data. `site` is Astro.site / context.site.
-export const abs = (p: string, site: URL | undefined) => new URL(url(p), site).href;
+export const abs = (p: string, site: URL | undefined, base: string = import.meta.env.BASE_URL) => new URL(url(p, base), site).href;

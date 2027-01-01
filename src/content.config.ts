@@ -1,10 +1,11 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { clusters } from './site';
 
 // Every fact carries its own source and checked date, or says "not checked".
 const NOT_CHECKED = 'not checked';
-const link = z.string().url().regex(/^https?:\/\//, 'links must start with http(s)://');
+const link = z.url({ protocol: /^https$/, error: 'links must start with https://' });
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'checked must be YYYY-MM-DD');
 const fact = z
   .object({
@@ -23,8 +24,6 @@ const line = z.object({
   source: link,
   checked: date,
 });
-
-const clusters = ['e-signature', 'scheduling', 'support-chat', 'crm', 'forms', 'project-tracking'] as const;
 
 const apps = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/data/apps' }),

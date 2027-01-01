@@ -12,7 +12,7 @@ licence:
   kind: open-core               # osi | open-core | source-available | not checked
   source: https://github.com/example/example/blob/main/LICENSE
   checked: 2027-01-01
-reality:                        # the self-host diff, 3-8 lines, each sourced
+reality:                        # the self-host diff: at least 3 lines (aim for 3-8), each sourced
   - sign: "+"                   # + = you get it free when self-hosting
     text: Unlimited documents and signers
     source: https://example.com/docs/self-hosting
@@ -20,6 +20,10 @@ reality:                        # the self-host diff, 3-8 lines, each sourced
   - sign: "-"                   # - = paid (even self-hosted) or missing
     text: SSO (SAML) needs a paid enterprise licence
     source: https://example.com/pricing
+    checked: 2027-01-01
+  - sign: "+"
+    text: Templates and the public API are in the free edition
+    source: https://example.com/docs/api
     checked: 2027-01-01
 requirements:                   # services, database, documented RAM
   value: App + PostgreSQL; no documented minimum RAM
