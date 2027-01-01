@@ -1,19 +1,13 @@
-# Builds pull requests so a bad entry is caught before merge. Read-only token, no secrets.
+# Pull requests, including from forks. `pull_request` (never `pull_request_target`) runs fork code with a
+# read-only token and no repository secrets, so a pull request cannot publish or change anything.
 name: check
 on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run build
+  ci:
+    uses: ./.github/workflows/ci.yml
