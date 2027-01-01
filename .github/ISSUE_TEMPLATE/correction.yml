@@ -1,0 +1,12 @@
+name: Report a wrong fact
+description: Something on the site is wrong or out of date
+title: "Correction: "
+body:
+  - type: input
+    attributes: { label: Page URL }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What is wrong? }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Source showing the right answer (the project's own page) }

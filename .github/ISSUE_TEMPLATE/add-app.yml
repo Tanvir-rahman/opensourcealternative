@@ -1,0 +1,14 @@
+name: Suggest an app
+description: Propose an open source app to add
+title: "Add: "
+body:
+  - type: input
+    attributes: { label: App name and repository URL }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Which paid service does it replace? }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Links to its licence, pricing and self-hosting docs }
+  - type: input
+    attributes: { label: Do you maintain or work for it? }

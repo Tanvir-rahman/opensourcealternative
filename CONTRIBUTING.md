@@ -6,13 +6,18 @@ Add an app or fix a fact. Merged changes are published to https://opensourcealte
 1. Fork this repository.
 2. Copy `src/data/apps/EXAMPLE.yaml.txt` to `src/data/apps/<app-name>.yaml` (lowercase, hyphens).
 3. Fill it in. One file per app.
-4. Optional: check it locally with `npm ci && npm run build` (Node 24).
-5. Open a pull request.
+4. Run `npm ci && npm run readme` (Node 24) to add the app to the table in README.md.
+5. Optional: run the same checks as CI with `npm run check && npm test && npm run build`.
+6. Open a pull request. The checks run on it automatically; a failing check names the file and the rule.
 
-A new category also needs an entry in `clusters` (`src/content.config.ts`) and `CLUSTER_LABEL` (`src/site.ts`).
+A new category also needs an entry in `clusters` and `CLUSTER_LABEL` (both in `src/site.ts`).
+
+## Add a comparison
+Create `src/data/compare/<a>-vs-<b>.yaml` with `a`, `b` (app file names), `verdict`, `pick_a_if`,
+`pick_b_if` and `updated`. Write the verdict only from facts already sourced in the two app files.
 
 ## Rules
-- Every claim links a source (the project's own licence, docs, pricing or release page) and the date you read it. If you could not confirm something, write `not checked`.
+- Every claim links an https source (the project's own licence, docs, pricing or release page) and the date you read it. If you could not confirm something, write `not checked`.
 - Write in your own words. Do not copy text from the project or from other directories.
 - Say in the pull request if you work for or maintain the app. That is welcome.
 - Listing is free. No payment, link or badge changes a fact, an order or a verdict.
