@@ -1,0 +1,6 @@
+---
+import { CONTACT_EMAIL, REPO_ISSUES } from '../site';
+---
+{REPO_ISSUES || CONTACT_EMAIL
+  ? <>{REPO_ISSUES && <a href={REPO_ISSUES} rel="noopener">open an issue</a>}{REPO_ISSUES && CONTACT_EMAIL && ' or '}{CONTACT_EMAIL && <a href={`mailto:${CONTACT_EMAIL}`}>email us</a>}</>
+  : <span class="unk">a public contact address has not been published yet</span>}

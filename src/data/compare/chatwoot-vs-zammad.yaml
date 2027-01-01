@@ -1,0 +1,15 @@
+# Verdict written by hand from the two sourced app files; re-check when either changes.
+a: chatwoot
+b: zammad
+verdict: >-
+  Zammad keeps more free when you host it yourself: SAML and OpenID Connect single sign-on, custom roles,
+  audit logs and its own branding settings are all in the AGPL edition. Chatwoot's free edition covers shared
+  inboxes across live chat, email and social channels, but single sign-on, audit logs, custom roles and removing
+  its branding need a paid plan. For moving in: Chatwoot has an Intercom importer, Zammad an official Zendesk migrator.
+pick_a_if: >-
+  Live chat and shared inboxes across web, email and social channels are the main job, you are leaving Intercom,
+  and you can do without single sign-on, audit logs and custom roles, or will pay for them.
+pick_b_if: >-
+  You need single sign-on, custom roles, audit logs or your own branding without a paid plan, or you are leaving
+  Zendesk and can start on a fresh instance. Plan for the larger server (documented minimum 6 GB RAM).
+updated: "2027-01-01"

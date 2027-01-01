@@ -1,0 +1,49 @@
+name: Easy!Appointments
+cluster: scheduling
+replaces: [Calendly]
+summary: PHP and MySQL appointment scheduler for service businesses managing multiple providers, schedules, and customer bookings.
+website: https://easyappointments.org
+repo: https://github.com/alextselegidis/easyappointments
+licence:
+  value: GPL-3.0 (code); CC BY 3.0 (content/docs)
+  kind: osi
+  source: https://github.com/alextselegidis/easyappointments/blob/main/LICENSE
+  checked: "2027-01-01"
+reality:
+  - sign: "+"
+    text: Unlimited bookings, services, providers, and role-based access (admin, provider, secretary) are free when self-hosted
+    source: https://easyappointments.org/features/
+    checked: "2027-01-01"
+  - sign: "+"
+    text: REST API (Basic Auth or Bearer API key) and webhooks are included in the free GPL-3.0 release
+    source: https://github.com/alextselegidis/easyappointments/blob/main/docs/rest-api.md
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Two-way Google Calendar and CalDAV sync plus WordPress, Joomla, and Drupal embeds are free
+    source: https://easyappointments.org/features/
+    checked: "2027-01-01"
+  - sign: "+"
+    text: LDAP directory integration for staff single sign-on is included in the free release
+    source: https://github.com/alextselegidis/easyappointments/blob/main/docs/ldap.md
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Scheduled reminders, SMS notifications, online payments, CSV export, and reporting are not in the free release (sold as paid custom development)
+    source: https://easyappointments.org/features/
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Official white-labeling (removing Easy!Appointments branding with a commercial licence) is a paid one-time service (€50 single install / €500 extended)
+    source: https://easyappointments.org/services/white-label/
+    checked: "2027-01-01"
+requirements:
+  value: Apache 2.4+ or Nginx, PHP 8.2+ (with php_curl for Google Calendar sync), and MySQL 5.7+ (or Docker); no documented minimum RAM
+  source: https://github.com/alextselegidis/easyappointments/blob/main/docs/installation-guide.md
+  checked: "2027-01-01"
+running_cost:
+  value: not checked
+import_path:
+  value: not checked
+last_release:
+  value: 1.6.1, released 2026-10-19
+  source: https://github.com/alextselegidis/easyappointments/releases/tag/1.6.1
+  checked: "2027-01-01"
+updated: "2027-01-01"

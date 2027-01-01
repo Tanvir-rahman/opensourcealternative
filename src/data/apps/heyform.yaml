@@ -1,0 +1,45 @@
+name: HeyForm
+cluster: forms
+replaces: [Typeform]
+summary: Open-source conversational form builder for surveys, quizzes, and polls with conditional logic and theming.
+website: https://heyform.net
+repo: https://github.com/heyform/heyform
+licence:
+  value: AGPL-3.0
+  kind: osi
+  source: https://github.com/heyform/heyform/blob/next/LICENSE
+  checked: "2027-01-01"
+reality:
+  - sign: "+"
+    text: Full AGPL-3.0 codebase self-hostable without a paid licence or response caps
+    source: https://docs.heyform.net/open-source/license
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Instance-wide OpenID Connect (OIDC) SSO built into self-hosted deployments
+    source: https://docs.heyform.net/open-source/configuration/oidc
+    checked: "2027-01-01"
+  - sign: "+"
+    text: REST API (/api/v1) with scoped bearer tokens included on self-hosted instances
+    source: https://docs.heyform.net/rest-api
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Webhooks, Stripe payments, and third-party integrations supported via self-hosted configuration
+    source: https://docs.heyform.net/llms-self-hosting.txt
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Only one instance-wide OIDC provider is supported; no documented SAML SSO
+    source: https://docs.heyform.net/open-source/configuration/oidc
+    checked: "2027-01-01"
+requirements:
+  value: Node.js/React app + MongoDB (default, or PostgreSQL/MySQL/MariaDB) + Redis or KeyDB; no documented minimum RAM or CPU
+  source: https://docs.heyform.net/open-source/self-hosting
+  checked: "2027-01-01"
+running_cost:
+  value: not checked
+import_path:
+  value: not checked
+last_release:
+  value: v3.0.8, released 2026-11-23
+  source: https://github.com/heyform/heyform/releases/tag/v3.0.8
+  checked: "2027-01-01"
+updated: "2027-01-01"

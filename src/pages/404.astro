@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../site';
+---
+<Base title="Not found" description="File not found." path="404" noindex>
+  <h1>404</h1>
+  <p class="lede">fatal: path not found in this repo.</p>
+  <p><a href={url('/')}>cd ~</a> or press <kbd>/</kbd> to search.</p>
+</Base>

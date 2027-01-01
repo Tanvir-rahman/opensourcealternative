@@ -1,0 +1,49 @@
+name: OpenProject
+cluster: project-tracking
+replaces: [Jira]
+summary: Open-source project management software covering work packages, Gantt charts, agile boards, wikis, and time tracking.
+website: https://www.openproject.org
+repo: https://github.com/opf/openproject
+licence:
+  value: GPL-3.0 (entire codebase; Enterprise add-on features require a paid subscription token in official builds)
+  kind: osi
+  source: https://github.com/opf/openproject/blob/dev/LICENSE
+  checked: "2027-01-01"
+reality:
+  - sign: "+"
+    text: Unlimited users and projects in Community Edition with Gantt charts, basic agile boards, time tracking, and wikis
+    source: https://www.openproject.org/pricing/
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Customizable project and global roles and permissions, plus REST API v3 included free
+    source: https://www.openproject.org/docs/system-admin-guide/users-permissions/roles-permissions/
+    checked: "2027-01-01"
+  - sign: "+"
+    text: LDAP and Kerberos authentication included in Community Edition
+    source: https://www.openproject.org/docs/system-admin-guide/authentication/
+    checked: "2027-01-01"
+  - sign: "-"
+    text: SAML and OpenID Connect (OIDC) single sign-on require a paid Enterprise subscription
+    source: https://www.openproject.org/docs/system-admin-guide/authentication/
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Custom logo, color theme, and branding require a paid Enterprise add-on
+    source: https://www.openproject.org/docs/system-admin-guide/design/
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Enterprise on-premises plans require a minimum of 25 users (starting at EUR 5.95 per user per month)
+    source: https://www.openproject.org/pricing/
+    checked: "2027-01-01"
+requirements:
+  value: not checked
+running_cost:
+  value: not checked
+import_path:
+  value: Official Jira Migrator (beta) supports Jira Server and Data Center 8.x-11.x via API token; Jira Cloud is not yet supported
+  source: https://www.openproject.org/docs/installation-and-operations/jira-migration/
+  checked: "2027-01-01"
+last_release:
+  value: v18.0.3, released 2026-12-21
+  source: https://github.com/opf/openproject/releases/tag/v18.0.3
+  checked: "2027-01-01"
+updated: "2027-01-01"

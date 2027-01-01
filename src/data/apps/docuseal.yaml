@@ -1,0 +1,51 @@
+name: DocuSeal
+cluster: e-signature
+replaces: [DocuSign]
+summary: Self-hosted PDF form builder and e-signature platform packaged as a single Docker container.
+website: https://www.docuseal.com
+repo: https://github.com/docusealco/docuseal
+licence:
+  value: AGPL-3.0 with Section 7(b) attribution requirement (open-source core); commercial Pro license for on-premises Pro features
+  kind: open-core
+  source: https://github.com/docusealco/docuseal/blob/master/LICENSE_ADDITIONAL_TERMS
+  checked: "2027-01-01"
+reality:
+  - sign: "+"
+    text: The free self-hosted Open Source edition includes legally binding eSignature, indefinite document retention, user management, multiple signers, 10 field types, and own SMTP email
+    source: https://www.docuseal.com/pricing
+    checked: "2027-01-01"
+  - sign: "+"
+    text: The REST API and webhooks are part of the free self-hosted edition; the HTML and DOCX template APIs are Pro only
+    source: https://www.docuseal.com/on-premises
+    checked: "2027-01-01"
+  - sign: "-"
+    text: SAML SSO, user roles and teams require a paid Pro on-premises license ($20/user/month)
+    source: https://www.docuseal.com/pricing
+    checked: "2027-01-01"
+  - sign: "-"
+    text: White-labeling and removing DocuSeal branding require a paid Pro license
+    source: https://www.docuseal.com/pricing
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Embedded signing, embedded form builder, and HTML/DOCX template APIs require a paid Pro license (plus per-completion fees for API/embedding)
+    source: https://www.docuseal.com/pricing
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Automated reminders, conditional fields, bulk spreadsheet send, and SMS verification require a paid Pro license
+    source: https://www.docuseal.com/pricing
+    checked: "2027-01-01"
+requirements:
+  value: App container with SQLite by default, or PostgreSQL / MySQL via DATABASE_URL; local disk or S3/GCS/Azure file storage; no documented minimum RAM in the README or install guide
+  source: https://github.com/docusealco/docuseal/blob/master/README.md
+  checked: "2027-01-01"
+running_cost:
+  value: not checked
+import_path:
+  value: Official DocuSign template importer exists, but only on the paid Pro plan (not in the free self-hosted OSS edition)
+  source: https://www.docuseal.com/pricing
+  checked: "2027-01-01"
+last_release:
+  value: 3.4.5, released 2026-12-28
+  source: https://github.com/docusealco/docuseal/releases/tag/3.4.5
+  checked: "2027-01-01"
+updated: "2027-01-01"

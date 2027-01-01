@@ -1,0 +1,14 @@
+# Verdict written by hand from the two sourced app files; re-check when either changes.
+a: documenso
+b: docuseal
+verdict: >-
+  Both are AGPL open core, and both keep single sign-on behind a paid licence. The difference is what stays free:
+  Documenso's self-hosted edition keeps teams, custom branding, the API, webhooks and embedded signing.
+  DocuSeal is easier to run (one container, SQLite works), but user roles, teams, removing its branding,
+  embedding and its DocuSign template importer all need the paid Pro licence.
+pick_a_if: >-
+  You want teams, your own branding, or the API and embedded signing without paying, and you can run PostgreSQL and an SMTP server.
+pick_b_if: >-
+  You want the simplest install for a small group, can keep DocuSeal's branding and live without user roles,
+  or you plan to buy Pro anyway for its DocuSign template importer.
+updated: "2027-01-01"

@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import { BRAND, TAGLINE, url } from '../site';
+const apps = await getCollection('apps');
+---
+<Base title="About" description={`What ${BRAND} is, who it is for, and how it stays independent: no ads, no tracking, no paid placement.`}
+  path="ABOUT.md" trail={[{ label: 'ABOUT.md', name: 'About', href: '/about/' }]}>
+  <h1>ABOUT.md</h1>
+  <p class="lede">{BRAND} is an independent reference for people choosing a self-hosted open source app. It answers one question per app: what do you really get free when you run it yourself, and what is paid or missing?</p>
+  <div class="prose">
+    <p><strong>Who it is for.</strong> Teams and solo operators replacing a paid service such as DocuSign, Calendly or Jira with software they host.</p>
+    <p><strong>What is here.</strong> {apps.length} apps so far, each read line by line from the project's own licence, documentation, pricing and release pages. Every fact links its source and the date it was read. See <a href={url('/method/')}>how facts are checked</a>.</p>
+    <p><strong>What is not here yet.</strong> We have not installed and tested these apps on our own servers. Pages will say "tested" only when we have.</p>
+    <p><strong>Independence.</strong> Not affiliated with any project listed; product names are used only to identify the products. No ads, no tracking and no cookies today. If sponsors or ads come later, they will be labelled "Sponsored", and no one can pay to change a fact, an order or a verdict.</p>
+    <p><strong>Mistakes.</strong> See <a href={url('/corrections/')}>corrections</a>. To report one: <Contact />.</p>
+    <p><strong>Add an app.</strong> Anyone can propose one. See <a href={url('/contribute/')}>how to contribute</a>.</p>
+  </div>
+  <p class="note">{TAGLINE}</p>
+</Base>

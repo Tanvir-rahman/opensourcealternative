@@ -1,0 +1,67 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Fact from '../../components/Fact.astro';
+import Diff from '../../components/Diff.astro';
+import SponsorSlot from '../../components/SponsorSlot.astro';
+import { url, abs } from '../../site';
+
+export async function getStaticPaths() {
+  return (await getCollection('apps')).map((app) => ({ params: { id: app.id }, props: { app } }));
+}
+const { app } = Astro.props as { app: CollectionEntry<'apps'> };
+const d = app.data;
+const kind = { osi: 'OSI open source', 'open-core': 'open core', 'source-available': 'source available', 'not checked': 'not checked' }[d.licence.kind];
+const peers = (await getCollection('apps')).filter((a) => a.data.cluster === d.cluster && a.id !== app.id);
+const compares = (await getCollection('compare')).filter((c) => c.data.a.id === app.id || c.data.b.id === app.id);
+const paid = d.reality.filter((l) => l.sign === '-').length;
+const title = `${d.name} self-hosted: limitations, licence, requirements`;
+// One plain sentence a search or answer engine can quote. Built only from the sourced fields below.
+const what = {
+  osi: 'an open source', 'open-core': 'an open-core', 'source-available': 'a source-available (not open source)', 'not checked': 'an',
+}[d.licence.kind];
+const page = abs(`/apps/${app.id}/`, Astro.site);
+// No offers, ratings or reviews: we have none and will not invent them (so no rich result, by design).
+const schema = [{
+  '@type': 'WebPage', '@id': page, url: page, name: title, dateModified: d.updated, inLanguage: 'en',
+  isPartOf: { '@id': `${abs('/', Astro.site)}#website` },
+  // SoftwareSourceCode, not SoftwareApplication: Google's software-app rich result demands price + ratings,
+  // so a SoftwareApplication here would only show as "invalid item" in Search Console.
+  about: {
+    '@type': 'SoftwareSourceCode', name: d.edition ?? d.name, codeRepository: d.repo, url: d.website, description: d.summary,
+  },
+}];
+---
+<Base title={title}
+  description={`${d.name} as a self-hosted ${d.replaces.join(' / ')} alternative: what is free, what is paid, licence, requirements. Each checked fact links its source and date.`}
+  path={`${d.cluster}/${app.id}.md`} schema={schema}
+  trail={[{ label: d.cluster, href: `/c/${d.cluster}/` }, { label: `${app.id}.md`, name: d.name, href: `/apps/${app.id}/` }]}>
+  <p class="eyebrow">{d.cluster} · replaces {d.replaces.join(', ')} · updated {d.updated}</p>
+  <h1 data-pagefind-meta="title">{d.name}</h1>
+  <p class="lede">{d.edition ? `${d.name}'s self-hostable edition, ${d.edition},` : d.name} is {what} alternative to {d.replaces.join(' and ')} that you can host yourself{d.caveat && <>, but {d.caveat}</>}. Self-hosted, <strong>{paid === 0 ? 'nothing we checked is paywalled' : `${paid} of ${d.reality.length} things we checked ${paid === 1 ? 'is' : 'are'} paid or missing`}</strong>. Every line below links its source.</p>
+  <p class="prose">{d.summary}</p>
+
+  <h2>what is free and what is paid when you self-host {d.name}?</h2>
+  <Diff id={app.id} lines={d.reality} />
+
+  <h2>licence, requirements and running cost</h2>
+  <dl class="facts">
+    <dt>licence</dt><dd><Fact f={d.licence} /></dd>
+    <dt>licence type</dt><dd><span>{kind} <a href={url('/method/#licence-types')} class="muted">what this means</a></span></dd>
+    <dt>requirements</dt><dd><Fact f={d.requirements} /></dd>
+    <dt>running cost / mo</dt><dd><Fact f={d.running_cost} /></dd>
+    <dt>import path</dt><dd><Fact f={d.import_path} /></dd>
+    <dt>last release</dt><dd><Fact f={d.last_release} /></dd>
+    <dt>links</dt><dd><span><a href={d.website} rel="noopener">website ↗</a> · <a href={d.repo} rel="noopener">source ↗</a></span></dd>
+  </dl>
+
+  <SponsorSlot />
+
+  {(compares.length > 0 || peers.length > 0) && <h2>related</h2>}
+  <ul class="btnrow">
+    {compares.map((c) => <li><a href={url(`/compare/${c.id}/`)}>{c.id}.diff</a></li>)}
+    {peers.map((p) => <li><a href={url(`/apps/${p.id}/`)}>{p.id}.md</a></li>)}
+  </ul>
+
+  <p class="note">Facts are read from each project's own docs, licence and pricing pages on the date shown; "not checked yet" means we have not confirmed it. Nothing here is tested on our servers yet. Not affiliated with {d.name}; names are used only to identify the products.</p>
+</Base>

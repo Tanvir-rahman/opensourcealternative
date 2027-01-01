@@ -1,0 +1,49 @@
+name: Cal.com
+cluster: scheduling
+replaces: [Calendly]
+edition: Cal.diy
+caveat: its maintainers recommend it only for personal, non-production use
+summary: Calendar scheduling platform whose open-source community edition (Cal.diy) is a solo-only MIT fork with all enterprise features removed.
+website: https://cal.com
+repo: https://github.com/calcom/cal.diy
+licence:
+  value: MIT (Cal.diy community edition; commercial Cal.com codebase is closed-source with sales-only enterprise on-prem)
+  kind: osi
+  source: https://github.com/calcom/cal.diy/blob/main/README.md
+  checked: "2027-01-01"
+reality:
+  - sign: "+"
+    text: Individual booking links, availability scheduling, and calendar integrations are free under MIT in Cal.diy with no license key
+    source: https://github.com/calcom/cal.diy/blob/main/README.md
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Teams and Organizations (round-robin, collective events, sub-teams) are stripped from the open-source Cal.diy repo
+    source: https://github.com/calcom/cal.diy/blob/main/README.md
+    checked: "2027-01-01"
+  - sign: "-"
+    text: SSO/SAML, Workflows, and Insights analytics are removed from Cal.diy and require commercial Cal.com or paid enterprise on-prem
+    source: https://github.com/calcom/cal.diy/blob/main/README.md
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Maintainers explicitly warn that self-hosted Cal.diy is strictly recommended for personal, non-production use
+    source: https://github.com/calcom/cal.diy/blob/main/README.md
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Commercial and enterprise-ready self-hosting requires negotiating a closed-source on-prem contract through Cal.com sales
+    source: https://github.com/calcom/cal.diy/blob/main/README.md
+    checked: "2027-01-01"
+requirements:
+  value: Node.js 18+, PostgreSQL 13+, and Yarn (or Docker); no documented minimum RAM in the Cal.diy README
+  source: https://github.com/calcom/cal.diy/blob/main/README.md
+  checked: "2027-01-01"
+running_cost:
+  value: not checked
+import_path:
+  value: Cal.com provides a self-serve migration flow (app.cal.com/migrate) and a sales-assisted enterprise migration service for 30+ users; self-hosted Cal.diy importer not verified
+  source: https://cal.com/migrate
+  checked: "2027-01-01"
+last_release:
+  value: v6.2.0, released 2026-03-01
+  source: https://github.com/calcom/cal.diy/releases/tag/v6.2.0
+  checked: "2027-01-01"
+updated: "2027-01-01"

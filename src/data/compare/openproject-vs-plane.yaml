@@ -1,0 +1,17 @@
+# Verdict written by hand from the two sourced app files; re-check when either changes.
+a: openproject
+b: plane
+verdict: >-
+  OpenProject's free edition is GPL-3.0 with unlimited users and projects, Gantt charts, basic agile boards, time tracking,
+  wikis, custom roles and LDAP sign-in; SAML and OpenID Connect single sign-on and custom branding are paid. Plane's
+  AGPL Community Edition covers projects, work items, cycles, modules, views and pages; single sign-on and LDAP are
+  paid, and the GitHub integration and Jira importer need its Commercial Edition (which has a free tier of 12 seats
+  per workspace). Leaving Jira: OpenProject's official migrator (beta) handles Jira Server and Data Center but not
+  Jira Cloud; Plane's handles both, in the Commercial Edition and Plane Cloud only.
+pick_a_if: >-
+  You need Gantt charts, time tracking, wikis or LDAP sign-in without paying, or you are moving off Jira Server or
+  Data Center.
+pick_b_if: >-
+  You want Plane's cycles-and-modules way of tracking work, can do without single sign-on and LDAP or will pay for
+  the paid plans, or you are moving off Jira Cloud and can use the Commercial Edition.
+updated: "2027-01-01"

@@ -1,0 +1,47 @@
+name: Zammad
+cluster: support-chat
+replaces: [Zendesk]
+summary: Open-source helpdesk and ticketing system with multi-channel support, knowledge base, and built-in migration tools.
+website: https://zammad.org
+repo: https://github.com/zammad/zammad
+licence:
+  value: AGPL-3.0
+  kind: osi
+  source: https://github.com/zammad/zammad/blob/develop/LICENSE
+  checked: "2027-01-01"
+reality:
+  - sign: "+"
+    text: SAML 2.0 and OpenID Connect SSO are included free in self-hosted installations
+    source: https://admin-docs.zammad.org/en/latest/settings/security/third-party/saml.html
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Custom roles and granular group permissions are included free
+    source: https://admin-docs.zammad.org/en/latest/manage/roles/index.html
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Read-only admin audit logs are included free
+    source: https://admin-docs.zammad.org/en/latest/system/audit-logs.html
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Custom branding (product name, organization, and login logo) is configurable in self-hosted settings
+    source: https://admin-docs.zammad.org/en/latest/settings/branding.html
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Full REST API covering UI operations is included free
+    source: https://docs.zammad.org/en/latest/api/intro.html
+    checked: "2027-01-01"
+requirements:
+  value: App + PostgreSQL + Redis + Memcached + reverse proxy (Elasticsearch optional but recommended); documented minimum 2 CPU cores and 6 GB RAM (+4 GB RAM if running Elasticsearch on the same server)
+  source: https://docs.zammad.org/en/latest/prerequisites/hardware.html
+  checked: "2027-01-01"
+running_cost:
+  value: not checked
+import_path:
+  value: Official built-in Zendesk migrator (via web wizard or Rails console using a Zendesk admin API key) imports tickets, articles, groups, organizations, and users; all-or-nothing on a fresh instance only
+  source: https://docs.zammad.org/en/latest/migration/zendesk.html
+  checked: "2027-01-01"
+last_release:
+  value: 7.3.1, released 2026-12-07
+  source: https://github.com/zammad/zammad/releases/tag/7.3.1
+  checked: "2027-01-01"
+updated: "2027-01-01"

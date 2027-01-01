@@ -1,0 +1,36 @@
+# Format example only (not loaded: wrong extension). Values are placeholders.
+name: ExampleSign
+cluster: e-signature            # e-signature | scheduling | support-chat | crm | forms | project-tracking
+replaces: [DocuSign]            # paid SaaS it replaces
+# edition: optional, only when the self-hostable edition has its own name (e.g. Cal.diy for Cal.com)
+# caveat: optional, a warning that belongs in the first sentence; must restate one of your reality lines
+summary: One sentence in your own words, no copied marketing text.
+website: https://example.com
+repo: https://github.com/example/example
+licence:
+  value: AGPL-3.0 (core); /ee folder under a commercial licence
+  kind: open-core               # osi | open-core | source-available | not checked
+  source: https://github.com/example/example/blob/main/LICENSE
+  checked: 2027-01-01
+reality:                        # the self-host diff, 3-8 lines, each sourced
+  - sign: "+"                   # + = you get it free when self-hosting
+    text: Unlimited documents and signers
+    source: https://example.com/docs/self-hosting
+    checked: 2027-01-01
+  - sign: "-"                   # - = paid (even self-hosted) or missing
+    text: SSO (SAML) needs a paid enterprise licence
+    source: https://example.com/pricing
+    checked: 2027-01-01
+requirements:                   # services, database, documented RAM
+  value: App + PostgreSQL; no documented minimum RAM
+  source: https://example.com/docs/requirements
+  checked: 2027-01-01
+running_cost:                   # monthly cost to self-host, only if a source supports it
+  value: not checked
+import_path:                    # can you import from the paid tool?
+  value: not checked
+last_release:
+  value: v1.2.3, released 2026-12-10
+  source: https://github.com/example/example/releases
+  checked: 2027-01-01
+updated: 2027-01-01

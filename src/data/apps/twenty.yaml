@@ -1,0 +1,45 @@
+name: Twenty
+cluster: crm
+replaces: [HubSpot, Salesforce]
+summary: Open-source CRM with a customizable object data model, pipelines, workflows, and auto-generated REST and GraphQL APIs.
+website: https://twenty.com
+repo: https://github.com/twentyhq/twenty
+licence:
+  value: AGPL-3.0 (core); selected SDK/UI packages under MIT; enterprise-marked files (/* @license Enterprise */) under a commercial licence
+  kind: open-core
+  source: https://github.com/twentyhq/twenty/blob/main/LICENSE
+  checked: "2027-01-01"
+reality:
+  - sign: "+"
+    text: Core CRM (Pro tier features including custom objects, fields, views, dashboards, and Google/Microsoft email and calendar sync) is free to self-host
+    source: https://twenty.com/pricing
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Workspace-schema REST and GraphQL APIs are included on every self-hosted and cloud plan
+    source: https://docs.twenty.com/developers/extend/api
+    checked: "2027-01-01"
+  - sign: "-"
+    text: SAML 2.0 and OIDC SSO require the paid Organization ($19/user/month, up to 50 seats) or Enterprise plan even when self-hosted
+    source: https://docs.twenty.com/user-guide/permissions-access/capabilities/sso-configuration
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Custom roles, field- and row-level permissions, and validation rules require the paid Organization plan ($19/user/month) or higher
+    source: https://twenty.com/pricing
+    checked: "2027-01-01"
+  - sign: "-"
+    text: SCIM user provisioning and audit logs require the Enterprise plan
+    source: https://twenty.com/pricing
+    checked: "2027-01-01"
+requirements:
+  value: not checked
+running_cost:
+  value: not checked
+import_path:
+  value: CSV import and REST/GraphQL API migration guide for moving from other CRMs; no dedicated HubSpot or Salesforce one-click importer (views, workflows, and permissions must be recreated manually)
+  source: https://docs.twenty.com/user-guide/data-migration/how-tos/migrating-from-other-crms
+  checked: "2027-01-01"
+last_release:
+  value: twenty/v2.77.0, released 2026-12-30
+  source: https://github.com/twentyhq/twenty/releases/tag/twenty/v2.77.0
+  checked: "2027-01-01"
+updated: "2027-01-01"

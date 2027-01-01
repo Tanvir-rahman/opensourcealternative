@@ -1,0 +1,51 @@
+name: Chatwoot
+cluster: support-chat
+replaces: [Intercom, Zendesk]
+summary: Open-source customer support and live-chat platform with shared inboxes across web, email, and messaging channels.
+website: https://www.chatwoot.com
+repo: https://github.com/chatwoot/chatwoot
+licence:
+  value: MIT Expat (core); enterprise/ directory under the proprietary Chatwoot Enterprise License
+  kind: open-core
+  source: https://github.com/chatwoot/chatwoot/blob/develop/LICENSE
+  checked: "2027-01-01"
+reality:
+  - sign: "+"
+    text: Shared inboxes (website live chat, email, social channels), teams, macros, canned responses, and help center are free when self-hosted
+    source: https://github.com/chatwoot/chatwoot/blob/develop/config/features.yml
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Application, Client, and Platform REST APIs are included for custom integrations and automation
+    source: https://developers.chatwoot.com/api-reference/introduction
+    checked: "2027-01-01"
+  - sign: "-"
+    text: SSO / SAML requires the paid Enterprise Edition ($99/agent/month) even when self-hosted
+    source: https://www.chatwoot.com/pricing/self-hosted-plans
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Audit logs and SLA policies require the paid Enterprise Edition ($99/agent/month) even when self-hosted
+    source: https://www.chatwoot.com/pricing/self-hosted-plans
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Custom branding (removing Chatwoot branding), custom roles and permissions, and agent capacity limits require a paid self-hosted plan (from $19/agent/month)
+    source: https://www.chatwoot.com/pricing/self-hosted-plans
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Voice calls and Captain AI require a paid self-hosted plan (from $19/agent/month)
+    source: https://www.chatwoot.com/pricing/self-hosted-plans
+    checked: "2027-01-01"
+requirements:
+  value: Rails app + Sidekiq workers + PostgreSQL + Redis (7.0+); documented minimum 4 GB RAM (plus 1 GB swap) and 4 recommended CPU cores
+  source: https://developers.chatwoot.com/self-hosted/deployment/requirements
+  checked: "2027-01-01"
+running_cost:
+  value: not checked
+import_path:
+  value: Built-in Intercom data importer (contacts and conversations) in the repository; no official Zendesk importer found (CSV contact import and API available)
+  source: https://github.com/chatwoot/chatwoot/tree/develop/app/services/data_imports/intercom
+  checked: "2027-01-01"
+last_release:
+  value: v4.21.0, released 2026-12-17
+  source: https://github.com/chatwoot/chatwoot/releases/tag/v4.21.0
+  checked: "2027-01-01"
+updated: "2027-01-01"

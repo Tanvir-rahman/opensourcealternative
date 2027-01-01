@@ -1,0 +1,6 @@
+---
+// SPONSOR / AD SLOT — intentionally renders nothing until ads are approved.
+// When enabled: label it "Sponsored", use rel="sponsored", never influence facts or order.
+const ENABLED = false;
+---
+{ENABLED && <aside class="sponsor" aria-label="Sponsored"><slot /></aside>}

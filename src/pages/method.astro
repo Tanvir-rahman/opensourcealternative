@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { BRAND, url } from '../site';
+---
+<Base title="How we check facts" description={`How ${BRAND} checks facts: sources, dates, and what "not checked" means.`} path="METHOD.md" trail={[{ label: 'METHOD.md', name: 'Method', href: '/method/' }]}>
+  <h1>METHOD.md</h1>
+  <div class="prose">
+    <p>Each app is one data file. Every fact in it carries the address of the page it came from and the date it was read. The build fails if a fact has neither a source nor the words "not checked".</p>
+    <p><strong>Where facts come from.</strong> The project's own licence file, documentation, pricing page and release list. Not reviews, not other directories.</p>
+    <p><strong>Green and red.</strong> A green line means the project's own pages say it is included when you host it yourself. A red line means it needs a paid licence or plan even when self-hosted, or is not in the self-hosted version at all.</p>
+    <p id="licence-types"><strong>Licence types.</strong> "osi" means the whole code is under a licence approved by the Open Source Initiative. "open core" means an open core with some parts under a commercial licence. "source available" means you can read the code but the licence is not open source.</p>
+    <p><strong>What we have not done yet.</strong> We have not installed and tested these apps ourselves. When we do, the page will say so. Facts older than 180 days are re-checked.</p>
+    <p><strong>Mistakes.</strong> If a line is wrong or out of date, tell us and we will fix it, date the change and list it on the <a href={url('/corrections/')}>corrections page</a>.</p>
+  </div>
+</Base>

@@ -1,0 +1,51 @@
+name: Plane
+cluster: project-tracking
+replaces: [Jira]
+summary: Open-source project and issue tracking tool with cycles, modules, views, and project pages.
+website: https://plane.so
+repo: https://github.com/makeplane/plane
+licence:
+  value: AGPL-3.0 (Community Edition); Commercial and Airgapped editions are closed-source
+  kind: open-core
+  source: https://developers.plane.so/self-hosting/editions-and-versions
+  checked: "2027-01-01"
+reality:
+  - sign: "+"
+    text: Open-source Community Edition includes projects, work items, cycles, modules, views, and project pages with no licence key
+    source: https://developers.plane.so/self-hosting/editions-and-versions
+    checked: "2027-01-01"
+  - sign: "+"
+    text: REST API with personal access tokens and workspace webhooks available on self-hosted instances
+    source: https://developers.plane.so/api-reference/introduction
+    checked: "2027-01-01"
+  - sign: "-"
+    text: OIDC SSO and SAML SSO require the paid self-hosted Commercial Edition (Pro or Business plan)
+    source: https://developers.plane.so/self-hosting/govern/saml-sso
+    checked: "2027-01-01"
+  - sign: "-"
+    text: LDAP authentication requires a paid Enterprise Grid Commercial licence
+    source: https://developers.plane.so/self-hosting/govern/ldap
+    checked: "2027-01-01"
+  - sign: "-"
+    text: GitHub integration and the Jira importer require the Commercial Edition rather than Community Edition
+    source: https://docs.plane.so/importers/jira
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Commercial Edition free tier caps each workspace at 12 seats
+    source: https://developers.plane.so/self-hosting/methods/docker-compose
+    checked: "2027-01-01"
+requirements:
+  value: App services + PostgreSQL (15.7+ or 16.x) + Redis/Valkey + RabbitMQ + MinIO/S3 (optional OpenSearch); minimum 2 CPU cores and 4 GB RAM (8 GB recommended for production)
+  source: https://developers.plane.so/self-hosting/methods/docker-compose
+  checked: "2027-01-01"
+running_cost:
+  value: not checked
+import_path:
+  value: Official Jira Cloud and Jira Server/Data Center importer, available only on Plane Cloud and self-hosted Commercial Edition (not Community Edition)
+  source: https://docs.plane.so/importers/jira
+  checked: "2027-01-01"
+last_release:
+  value: v1.5.3, released 2026-12-21
+  source: https://github.com/makeplane/plane/releases/tag/v1.5.3
+  checked: "2027-01-01"
+updated: "2027-01-01"

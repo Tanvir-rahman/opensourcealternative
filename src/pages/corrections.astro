@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Contact from '../components/Contact.astro';
+import { BRAND, url } from '../site';
+
+// Corrections made AFTER a page went public. Add one entry per fix: { date, page, href, what }.
+// ponytail: hand-kept list; move to a data collection once there are more than a handful.
+const corrections: { date: string; page: string; href: string; what: string }[] = [];
+---
+<Base title="Corrections" description={`How ${BRAND} corrects mistakes, and a dated list of every correction made to a published page.`}
+  path="CORRECTIONS.md" trail={[{ label: 'CORRECTIONS.md', name: 'Corrections', href: '/corrections/' }]}>
+  <h1>CORRECTIONS.md</h1>
+  <p class="lede">If a fact here is wrong or out of date, we fix it, change the page's "updated" date, and list the fix below.</p>
+  <div class="prose">
+    <p><strong>How to report one.</strong> <Contact />. Include the page and, if you can, a link to the project page that shows the right answer.</p>
+    <p><strong>What we do.</strong> We re-read the project's own page. If it confirms the report, we correct the line, re-date it, and add an entry here. If we cannot confirm it either way, the line becomes "not checked" rather than staying as a guess. See <a href={url('/method/')}>how facts are checked</a>.</p>
+  </div>
+  <h2>corrections log</h2>
+  {corrections.length === 0
+    ? <p class="muted">No corrections to published pages yet.</p>
+    : <ul role="list">{corrections.map((c) => <li><time datetime={c.date}>{c.date}</time> · <a href={url(c.href)}>{c.page}</a> <span class="muted">— {c.what}</span></li>)}</ul>}
+</Base>

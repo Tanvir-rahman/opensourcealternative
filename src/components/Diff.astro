@@ -1,0 +1,21 @@
+---
+interface Line { sign: '+' | '-'; text: string; source: string; checked: string }
+interface Props { id: string; lines: Line[]; compact?: boolean }
+const { id, lines, compact } = Astro.props;
+const plus = lines.filter((l) => l.sign === '+').length;
+const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+---
+<figure class="diff" aria-label={`Self-host reality check for ${id}: ${plus} free, ${lines.length - plus} paid or missing`}>
+  <p class="diff-head">@@ self-host reality check · {id} @@</p>
+  <ol>
+    {lines.map((l) => (
+      <li class={l.sign === '+' ? 'add' : 'del'}>
+        <span class="sign" aria-hidden="true">{l.sign}</span>
+        <span><span class="visually-hidden">{l.sign === '+' ? 'Free self-hosted: ' : 'Paid or missing: '}</span>{l.text}</span>
+        {!compact && <span class="src"><a href={l.source} rel="noopener">{host(l.source)} ↗</a> · {l.checked}</span>}
+        {compact && <span class="src"><a href={l.source} rel="noopener" aria-label={`Source: ${host(l.source)}`}>src ↗</a></span>}
+      </li>
+    ))}
+  </ol>
+  <p class="stat"><b class="p">+{plus}</b> free when self-hosted · <b class="m">−{lines.length - plus}</b> paid or missing</p>
+</figure>

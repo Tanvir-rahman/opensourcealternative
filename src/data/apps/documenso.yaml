@@ -1,0 +1,49 @@
+name: Documenso
+cluster: e-signature
+replaces: [DocuSign]
+summary: Self-hosted PDF document signing platform built with Next.js and PostgreSQL.
+website: https://documenso.com
+repo: https://github.com/documenso/documenso
+licence:
+  value: AGPL-3.0 (core); packages/ee/ directory requires a commercial Business or Enterprise license
+  kind: open-core
+  source: https://docs.documenso.com/docs/policies/enterprise-edition
+  checked: "2027-01-01"
+reality:
+  - sign: "+"
+    text: Document signing, templates, recipient roles, organisations, teams, and custom branding are free when self-hosted
+    source: https://docs.documenso.com/docs/policies/enterprise-edition
+    checked: "2027-01-01"
+  - sign: "+"
+    text: API, webhooks, and embedded signing are included in the AGPL-3.0 Community Edition
+    source: https://docs.documenso.com/docs/policies/enterprise-edition
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Self-signed, CA-issued, and Google Cloud HSM signing certificates work without a paid license
+    source: https://docs.documenso.com/docs/policies/enterprise-edition
+    checked: "2027-01-01"
+  - sign: "-"
+    text: SSO with SAML and OIDC (Organisation Authentication Portal) requires a paid Business or Enterprise license
+    source: https://docs.documenso.com/docs/policies/enterprise-edition
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Embed editor, embed editor white-labeling, and custom email sender domains require a paid license
+    source: https://docs.documenso.com/docs/policies/enterprise-edition
+    checked: "2027-01-01"
+  - sign: "-"
+    text: 21 CFR Part 11 compliance controls and CSC 2.0 remote signing require a paid license (CSC is Enterprise only)
+    source: https://docs.documenso.com/docs/policies/enterprise-edition
+    checked: "2027-01-01"
+requirements:
+  value: App + PostgreSQL 14+, SMTP server, reverse proxy, and an X.509 .p12 signing certificate (S3 storage and Redis/BullMQ optional); minimum 1 CPU / 1 GB RAM / 10 GB disk (2+ CPU / 2+ GB RAM / 20+ GB disk recommended for production)
+  source: https://docs.documenso.com/docs/self-hosting/getting-started/requirements
+  checked: "2027-01-01"
+running_cost:
+  value: not checked
+import_path:
+  value: not checked
+last_release:
+  value: v2.23.1, released 2026-12-14
+  source: https://github.com/documenso/documenso/releases/tag/v2.23.1
+  checked: "2027-01-01"
+updated: "2027-01-01"

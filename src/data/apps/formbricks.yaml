@@ -1,0 +1,49 @@
+name: Formbricks
+cluster: forms
+replaces: [Typeform]
+summary: Open-source survey and experience management platform for link, website, in-app, and email surveys.
+website: https://formbricks.com
+repo: https://github.com/formbricks/formbricks
+licence:
+  value: AGPL-3.0 (core); MIT for SDK packages; apps/web/modules/ee under the proprietary Formbricks Enterprise Edition licence
+  kind: open-core
+  source: https://github.com/formbricks/formbricks/blob/main/LICENSE
+  checked: "2027-01-01"
+reality:
+  - sign: "+"
+    text: Unlimited surveys, responses, and users on self-hosted Community Edition
+    source: https://formbricks.com/docs/self-hosting/advanced/license
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Full API access, webhooks, all SDKs, custom CSS, and all integrations included free
+    source: https://formbricks.com/docs/self-hosting/advanced/license
+    checked: "2027-01-01"
+  - sign: "-"
+    text: OIDC SSO, SAML SSO, and two-factor authentication require a paid Enterprise licence
+    source: https://formbricks.com/docs/self-hosting/advanced/license
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Teams, granular access roles, and audit logs require a paid Enterprise licence
+    source: https://formbricks.com/docs/self-hosting/advanced/license
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Removing Formbricks branding, multiple brand kits, and multiple workspaces require a paid Enterprise licence
+    source: https://formbricks.com/docs/self-hosting/advanced/license
+    checked: "2027-01-01"
+  - sign: "-"
+    text: AI features, workflows, dashboards, and contact management require a paid Enterprise licence
+    source: https://formbricks.com/docs/self-hosting/advanced/license
+    checked: "2027-01-01"
+requirements:
+  value: not checked
+running_cost:
+  value: not checked
+import_path:
+  value: No Typeform importer; supports Formbricks JSON and Excel round-trip free, plus Qualtrics (.qsf) and Word/Excel/CSV/Markdown draft imports with a paid licence
+  source: https://formbricks.com/docs/surveys/import-export/overview
+  checked: "2027-01-01"
+last_release:
+  value: 6.3.2, released 2026-12-23
+  source: https://github.com/formbricks/formbricks/releases/tag/6.3.2
+  checked: "2027-01-01"
+updated: "2027-01-01"

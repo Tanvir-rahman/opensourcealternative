@@ -1,0 +1,51 @@
+name: EspoCRM
+cluster: crm
+replaces: [HubSpot, Salesforce]
+summary: Open-source web CRM written in PHP with customizable entities, roles, teams, and optional commercial extension packs.
+website: https://www.espocrm.com
+repo: https://github.com/espocrm/espocrm
+licence:
+  value: AGPL-3.0 (core); official add-on packs (Advanced Pack, Sales Pack, etc.) under the commercial Extension License Agreement
+  kind: open-core
+  source: https://github.com/espocrm/espocrm/blob/master/LICENSE.txt
+  checked: "2027-01-01"
+reality:
+  - sign: "+"
+    text: OpenID Connect (OIDC) SSO with automatic user creation and team mapping is built into the free core
+    source: https://docs.espocrm.com/administration/oidc/
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Granular role-based access control (all, team, own, and no levels across entities and actions) is included free
+    source: https://docs.espocrm.com/administration/roles-management/
+    checked: "2027-01-01"
+  - sign: "+"
+    text: Full REST API (/api/v1/) with dedicated API users and role enforcement is included free
+    source: https://docs.espocrm.com/development/api/
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Reports, workflows, and Business Process Management (BPM) require the paid commercial Advanced Pack extension
+    source: https://www.espocrm.com/extensions/advanced-pack/
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Quoting, invoicing, products, and inventory management require the paid commercial Sales Pack extension
+    source: https://www.espocrm.com/extensions/sales-pack/
+    checked: "2027-01-01"
+  - sign: "-"
+    text: Google Calendar/Contacts and Outlook Calendar/Contacts sync require paid commercial integration extensions
+    source: https://www.espocrm.com/extensions/google-integration/
+    checked: "2027-01-01"
+requirements:
+  value: PHP (8.3-8.5) + web server (Apache/Nginx/IIS) + MySQL 8.0+ / MariaDB 10.6+ / PostgreSQL 15 + cron; recommended minimum php.ini memory_limit 256M (no documented server RAM/CPU minimum)
+  source: https://docs.espocrm.com/administration/server-configuration/
+  checked: "2027-01-01"
+running_cost:
+  value: not checked
+import_path:
+  value: Built-in CSV importer (Administration > Import) with duplicate handling; no official HubSpot or Salesforce direct importer documented
+  source: https://docs.espocrm.com/administration/import/
+  checked: "2027-01-01"
+last_release:
+  value: 10.1.11, released 2026-12-30
+  source: https://github.com/espocrm/espocrm/releases/tag/10.1.11
+  checked: "2027-01-01"
+updated: "2027-01-01"

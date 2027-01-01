@@ -1,0 +1,9 @@
+---
+import { NOT_CHECKED } from '../content.config';
+interface Props { f: { value: string; source?: string; checked?: string } }
+const { f } = Astro.props;
+const host = f.source ? new URL(f.source).hostname.replace(/^www\./, '') : '';
+---
+{f.value === NOT_CHECKED
+  ? <span class="unk">not checked yet</span>
+  : <><span>{f.value}</span><span class="src"><a href={f.source} rel="noopener">{host} ↗</a> · {f.checked}</span></>}

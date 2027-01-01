@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import SponsorSlot from '../components/SponsorSlot.astro';
+import { BRAND, TAGLINE, url, abs } from '../site';
+import { changeLog } from '../changes';
+import { clusters } from '../content.config';
+
+const apps = await getCollection('apps');
+
+const ordered = clusters.flatMap((c) => apps.filter((a) => a.data.cluster === c).sort((a, b) => a.data.name.localeCompare(b.data.name)));
+const schema = [{
+  '@type': 'ItemList', name: 'Self-hosted open source apps checked so far',
+  itemListElement: ordered.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.data.name, url: abs(`/apps/${a.id}/`, Astro.site) })),
+}];
+const log = await changeLog(5); // ponytail: newest 5 days; add a full changelog page when history grows
+---
+<Base title="Open source alternatives: what is free when self-hosted" description={`${TAGLINE} ${apps.length} apps checked line by line, every checked fact linked to its source and dated.`} path="README.md" schema={schema}>
+  <p class="eyebrow">README.md · {apps.length} apps · {clusters.length} folders</p>
+  <h1>{BRAND}</h1>
+  <p class="lede">{TAGLINE}</p>
+
+  <div class="prose">
+    <p>Lists of open source alternatives tell you an app exists. They rarely tell you that single sign-on needs an enterprise licence, or that the "self-hosted" edition drops the feature you came for. Each file here answers that, one app at a time.</p>
+    <p>Every page opens with a <strong>reality check</strong> written like a code diff: <span class="p">+ green lines</span> are what you get free when you run it yourself, <span class="m">− red lines</span> are paid or missing. Each line links to the page it came from and the date we read it. If we have not confirmed something, the page says <span class="unk">not checked yet</span> instead of guessing.</p>
+  </div>
+
+  <h2>index</h2>
+  <div class="scroll"><table class="rows">
+    <thead><tr><th scope="col">file</th><th scope="col">replaces</th><th scope="col">licence</th><th scope="col">free</th><th scope="col">paid/missing</th></tr></thead>
+    <tbody>{ordered.map((a) => (
+      <tr>
+        <td><a href={url(`/apps/${a.id}/`)}><span class="muted">{a.data.cluster}/</span>{a.id}.md</a></td>
+        <td>{a.data.replaces.join(', ')}</td>
+        <td>{a.data.licence.kind}</td>
+        <td class="p n">+{a.data.reality.filter((l) => l.sign === '+').length}</td>
+        <td class="m n">−{a.data.reality.filter((l) => l.sign === '-').length}</td>
+      </tr>))}
+    </tbody>
+  </table></div>
+
+  <SponsorSlot />
+
+  <h2>recently changed</h2>
+  <p class="muted">Also as a feed: <a href={url('/changes.xml')}>changes.xml</a> (RSS).</p>
+  <div class="log">
+    {log.map((d) => (
+      <section aria-labelledby={`d-${d.date}`}>
+        <h3 id={`d-${d.date}`}><time datetime={d.date}>{d.date}</time> <span class="muted">· {d.lines.length} {d.lines.length === 1 ? 'change' : 'changes'}</span></h3>
+        <ul role="list">
+          {d.lines.map((l) => <li><a href={l.href}>{l.label}</a> <span class="muted">— {l.what}</span></li>)}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  <p class="note">Independent. Not affiliated with any listed project; product names identify the products only. No ads, no tracking. Read <a href={url('/method/')}>METHOD.md</a> for how facts are checked.</p>
+</Base>

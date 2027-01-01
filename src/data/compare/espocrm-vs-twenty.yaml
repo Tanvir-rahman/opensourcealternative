@@ -1,0 +1,16 @@
+# Verdict written by hand from the two sourced app files; re-check when either changes.
+a: espocrm
+b: twenty
+verdict: >-
+  Both are AGPL open core, but they charge for different things. EspoCRM gives you OpenID Connect single sign-on and
+  detailed role permissions free; reports, workflows, quotes and invoicing, and Google or Outlook calendar sync are
+  paid extensions. Twenty gives you custom objects, dashboards and Google or Microsoft email and calendar sync free;
+  single sign-on and custom roles need its paid Organization plan. Neither has a one-click HubSpot or Salesforce
+  importer: both take CSV files.
+pick_a_if: >-
+  You need single sign-on and detailed permissions without a per-user fee, are comfortable running PHP with MySQL,
+  MariaDB or PostgreSQL, and can buy the Advanced Pack if you need reports or workflows.
+pick_b_if: >-
+  You want custom objects, dashboards and email and calendar sync without paying, and either do not need single
+  sign-on or custom roles or will pay for the Organization plan. Its server requirements are not checked yet.
+updated: "2027-01-01"

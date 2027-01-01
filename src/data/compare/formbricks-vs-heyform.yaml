@@ -1,0 +1,16 @@
+# Verdict written by hand from the two sourced app files; re-check when either changes.
+a: formbricks
+b: heyform
+verdict: >-
+  HeyForm's whole codebase is AGPL and self-hostable without a paid licence or response caps, with OpenID Connect
+  single sign-on, a REST API and webhooks included; its limit is one sign-on provider and no documented SAML.
+  Formbricks' free edition has unlimited surveys, responses and users, its full API, webhooks and integrations,
+  but single sign-on, two-factor authentication, teams and roles, audit logs and removing its branding need a paid
+  Enterprise licence. Formbricks has no Typeform importer; HeyForm's import path is not checked yet.
+pick_a_if: >-
+  You want website, in-app and email surveys as well as link forms, and you can work without teams, roles and
+  single sign-on, or plan to buy Enterprise.
+pick_b_if: >-
+  You want conversational forms with single sign-on, an API and webhooks without paying, and one OpenID Connect
+  provider is enough.
+updated: "2027-01-01"

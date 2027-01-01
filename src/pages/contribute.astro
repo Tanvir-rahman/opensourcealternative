@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { BRAND, REPO_ISSUES, REPO_URL } from '../site';
+---
+<Base title="Contribute" description={`Add an open source app to ${BRAND} or fix a fact: send a pull request on GitHub. Listing is free and every claim needs a source.`}
+  path="CONTRIBUTE.md" trail={[{ label: 'CONTRIBUTE.md', name: 'Contribute', href: '/contribute/' }]}>
+  <h1>CONTRIBUTE.md</h1>
+  <p class="lede">Anyone can add an app or fix a fact with a pull request. Listing is free.</p>
+  <div class="prose">
+    <p><strong>Add an app.</strong> Copy the <a href={`${REPO_URL}/blob/main/src/data/apps/EXAMPLE.yaml.txt`} rel="noopener">example file</a>, fill it in as <code>src/data/apps/your-app.yaml</code> and open a pull request. The <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} rel="noopener">contribution guide</a> has the steps.</p>
+    <p><strong>Fix a fact or suggest an app.</strong> <a href={REPO_ISSUES} rel="noopener">Open an issue</a> if you would rather not write the file.</p>
+    <p><strong>What happens next.</strong> An automatic check builds your change, and a maintainer reads the sources. Once merged, it is published on this site automatically.</p>
+    <p><strong>Rules.</strong> Every claim links the project's own page and the date you read it. Write in your own words. No one can pay to be listed, ranked higher or described differently.</p>
+  </div>
+</Base>
