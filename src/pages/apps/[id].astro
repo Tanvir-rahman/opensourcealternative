@@ -19,7 +19,8 @@ const peers = (await getCollection('apps')).filter((a) => a.data.cluster === d.c
 const compares = (await getCollection('compare')).filter((c) => c.data.a.id === app.id || c.data.b.id === app.id);
 const hasStats = (await repoStats()).has(d.repo);
 const paid = d.reality.filter((l) => l.sign === '-').length;
-const title = `${d.name} self-hosted: limitations, licence, requirements`;
+// Names the product people search to replace, then what the page answers.
+const title = `${d.name}: self-hosted ${d.replaces[0]} alternative, free vs paid`;
 // One plain sentence a search or answer engine can quote. Built only from the sourced fields below.
 const what = {
   osi: 'an open source', 'open-core': 'an open-core', 'source-available': 'a source-available (not open source)', 'not checked': 'an',
@@ -62,7 +63,7 @@ const schema = [{
       </section>
     )}
 
-    <h2 class="visually-hidden">What is free and what is paid when you self-host {d.name}?</h2>
+    <h2>What is free and what is paid when you self-host {d.name}?</h2>
     <Ledger name={d.name} lines={d.reality} />
 
     <div class="split">

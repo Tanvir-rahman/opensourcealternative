@@ -1,8 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import { BRAND, url } from '../site';
+import { BRAND, url, abs } from '../site';
+const schema = [{
+  '@type': 'Dataset', name: `${BRAND} self-hosting facts`,
+  description: 'What is free and what is paid or missing when you self-host open source alternatives to paid software. Each checked fact has its source page and the date it was read.',
+  url: abs('/method/', Astro.site), license: 'https://creativecommons.org/licenses/by/4.0/', isAccessibleForFree: true,
+  creator: { '@id': `${abs('/', Astro.site)}#org` },
+  distribution: [{ '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: abs('/data.json', Astro.site) }],
+}];
 ---
-<Base title="How we check facts" description={`How ${BRAND} checks facts: sources, dates, and what "not checked" means.`} trail={[{ label: 'Method', href: '/method/' }]}>
+<Base schema={schema} title="How we check facts" description={`How ${BRAND} checks facts: sources, dates, and what "not checked" means.`} trail={[{ label: 'Method', href: '/method/' }]}>
   <div class="wrap page">
   <h1>How we check facts</h1>
   <div class="prose">
@@ -11,6 +18,7 @@ import { BRAND, url } from '../site';
     <p><strong>Green and yellow.</strong> Green means the project's own pages say it is included when you host it yourself. A yellow price tag means it needs a paid licence or plan even when self-hosted, or is not in the self-hosted version at all.</p>
     <p id="licence-types"><strong>Licence types.</strong> "Open source" means the whole code is under a licence approved by the Open Source Initiative. "Open core" means an open source core with some parts under a commercial licence. "Source available" means you can read the code but the licence is not open source.</p>
     <p><strong>What we have not done yet.</strong> We have not installed and tested these apps ourselves. When we do, the page will say so. Facts older than 180 days are re-checked.</p>
+    <p><strong>Use the data.</strong> Everything here is free to reuse under CC BY 4.0: <a href={url('/data.json')}>download all facts as one JSON file</a>. Credit {BRAND} with a link.</p>
     <p><strong>Mistakes.</strong> If a line is wrong or out of date, tell us and we will fix it, date the change and list it on the <a href={url('/corrections/')}>corrections page</a>.</p>
   </div>
   </div>

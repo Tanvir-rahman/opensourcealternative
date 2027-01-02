@@ -65,8 +65,8 @@ const facts = apps.reduce((n, { data: d }) => n + d.reality.length
       </div>
       {cats.map((c) => (
         <section class="group" data-group={c.id} aria-labelledby={`cat-${c.id}`}>
-          <h3 id={`cat-${c.id}`}><a href={url(`/c/${c.id}/`)}>{c.label}</a></h3>
-          <AppRows apps={c.items} heading="h4" />
+          <h2 id={`cat-${c.id}`}><a href={url(`/c/${c.id}/`)}>{c.label}</a></h2>
+          <AppRows apps={c.items} heading="h3" />
         </section>
       ))}
       <p id="none" class="none" hidden>No app matches that yet. Try another word, or <a href={url('/contribute/')}>suggest an app</a>.</p>
