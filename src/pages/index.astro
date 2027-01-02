@@ -4,9 +4,12 @@ import Base from '../layouts/Base.astro';
 import SponsorSlot from '../components/SponsorSlot.astro';
 import { BRAND, TAGLINE, url, abs } from '../site';
 import { changeLog } from '../changes';
+import { count } from '../github';
+import { repoStats } from '../stats';
 import { clusters } from '../content.config';
 
 const apps = await getCollection('apps');
+const gh = await repoStats();
 
 const ordered = clusters.flatMap((c) => apps.filter((a) => a.data.cluster === c).sort((a, b) => a.data.name.localeCompare(b.data.name)));
 const schema = [{
@@ -26,15 +29,17 @@ const log = await changeLog(5); // ponytail: newest 5 days; add a full changelog
   </div>
 
   <h2>index</h2>
-  <div class="scroll"><table class="rows">
-    <thead><tr><th scope="col">file</th><th scope="col">replaces</th><th scope="col">licence</th><th scope="col">free</th><th scope="col">paid/missing</th></tr></thead>
+  <div class="scroll"><table class="rows stack">
+    <thead><tr><th scope="col">file</th><th scope="col">replaces</th><th scope="col">licence</th><th scope="col">free</th><th scope="col">paid/missing</th><th scope="col">stars</th><th scope="col">open issues</th></tr></thead>
     <tbody>{ordered.map((a) => (
       <tr>
-        <td><a href={url(`/apps/${a.id}/`)}><span class="muted">{a.data.cluster}/</span>{a.id}.md</a></td>
-        <td>{a.data.replaces.join(', ')}</td>
-        <td>{a.data.licence.kind}</td>
-        <td class="p n">+{a.data.reality.filter((l) => l.sign === '+').length}</td>
-        <td class="m n">−{a.data.reality.filter((l) => l.sign === '-').length}</td>
+        <td data-label="file"><a href={url(`/apps/${a.id}/`)}><span class="muted">{a.data.cluster}/</span>{a.id}.md</a></td>
+        <td data-label="replaces">{a.data.replaces.join(', ')}</td>
+        <td data-label="licence">{a.data.licence.kind}</td>
+        <td class="p n" data-label="free">+{a.data.reality.filter((l) => l.sign === '+').length}</td>
+        <td class="m n" data-label="paid/missing">−{a.data.reality.filter((l) => l.sign === '-').length}</td>
+        <td class="n" data-label="stars">{gh.get(a.data.repo) ? count(gh.get(a.data.repo)!.stars) : '–'}</td>
+        <td class="n" data-label="open issues">{gh.get(a.data.repo)?.openIssues != null ? count(gh.get(a.data.repo)!.openIssues!) : '–'}</td>
       </tr>))}
     </tbody>
   </table></div>

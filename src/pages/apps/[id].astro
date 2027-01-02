@@ -5,6 +5,8 @@ import Fact from '../../components/Fact.astro';
 import Diff from '../../components/Diff.astro';
 import SponsorSlot from '../../components/SponsorSlot.astro';
 import { url, abs } from '../../site';
+import { count } from '../../github';
+import { repoStats, today } from '../../stats';
 
 export async function getStaticPaths() {
   return (await getCollection('apps')).map((app) => ({ params: { id: app.id }, props: { app } }));
@@ -14,6 +16,7 @@ const d = app.data;
 const kind = { osi: 'OSI open source', 'open-core': 'open core', 'source-available': 'source available', 'not checked': 'not checked' }[d.licence.kind];
 const peers = (await getCollection('apps')).filter((a) => a.data.cluster === d.cluster && a.id !== app.id);
 const compares = (await getCollection('compare')).filter((c) => c.data.a.id === app.id || c.data.b.id === app.id);
+const gh = (await repoStats()).get(d.repo);
 const paid = d.reality.filter((l) => l.sign === '-').length;
 const title = `${d.name} self-hosted: limitations, licence, requirements`;
 // One plain sentence a search or answer engine can quote. Built only from the sourced fields below.
@@ -54,6 +57,21 @@ const schema = [{
     <dt>last release</dt><dd><Fact f={d.last_release} /></dd>
     <dt>links</dt><dd><span><a href={d.website} rel="noopener">website ↗</a> · <a href={d.repo} rel="noopener">source ↗</a></span></dd>
   </dl>
+
+  {gh && (
+    <>
+      <h2>{d.name} on GitHub</h2>
+      <dl class="facts">
+        <dt>stars</dt><dd>{count(gh.stars)}</dd>
+        <dt>open issues</dt><dd>{gh.openIssues === null ? 'not tracked on GitHub' : <a href={`${d.repo}/issues`} rel="noopener">{count(gh.openIssues)}</a>}</dd>
+        <dt>open pull requests</dt><dd>{count(gh.openPulls)}</dd>
+        <dt>forks</dt><dd>{count(gh.forks)}</dd>
+        {gh.lastPush && <><dt>last push</dt><dd>{gh.lastPush}</dd></>}
+        {gh.archived && <><dt>status</dt><dd class="m">archived: the repository is read-only</dd></>}
+      </dl>
+      <p class="note">Read from <a href={d.repo} rel="noopener">{d.repo.replace('https://github.com/', '')}</a> on {today}. Stars show attention, not quality.</p>
+    </>
+  )}
 
   <SponsorSlot />
 

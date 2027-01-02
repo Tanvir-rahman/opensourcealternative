@@ -3,12 +3,15 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { clusters } from '../../content.config';
 import { url, abs, HUB_MIN } from '../../site';
+import { count } from '../../github';
+import { repoStats } from '../../stats';
 
 export function getStaticPaths() {
   return clusters.map((cluster) => ({ params: { cluster } }));
 }
 const { cluster } = Astro.params;
 const apps = (await getCollection('apps')).filter((a) => a.data.cluster === cluster).sort((a, b) => a.data.name.localeCompare(b.data.name));
+const gh = await repoStats();
 const replaces = [...new Set(apps.flatMap((a) => a.data.replaces))];
 // Plain-English category name for titles and the opening sentence (the slug stays in the folder label).
 const NOUN: Record<string, string> = {
@@ -40,7 +43,7 @@ const schema = [{
   )}
   {apps.length === 0 ? <p class="muted">Nothing checked in this folder yet.</p> : (
     <div class="scroll"><table class="rows stack">
-      <thead><tr><th scope="col">file</th><th scope="col">replaces</th><th scope="col">licence</th><th scope="col">free</th><th scope="col">paid/missing</th><th scope="col">updated</th></tr></thead>
+      <thead><tr><th scope="col">file</th><th scope="col">replaces</th><th scope="col">licence</th><th scope="col">free</th><th scope="col">paid/missing</th><th scope="col">stars</th><th scope="col">open issues</th><th scope="col">updated</th></tr></thead>
       <tbody>{apps.map((a) => (
         <tr>
           <td data-label="file"><a href={url(`/apps/${a.id}/`)}>{a.id}.md</a></td>
@@ -48,6 +51,8 @@ const schema = [{
           <td data-label="licence">{a.data.licence.kind}</td>
           <td class="p n" data-label="free">+{a.data.reality.filter((l) => l.sign === '+').length}</td>
           <td class="m n" data-label="paid/missing">−{a.data.reality.filter((l) => l.sign === '-').length}</td>
+          <td class="n" data-label="stars">{gh.get(a.data.repo) ? count(gh.get(a.data.repo)!.stars) : '–'}</td>
+          <td class="n" data-label="open issues">{gh.get(a.data.repo)?.openIssues != null ? count(gh.get(a.data.repo)!.openIssues!) : '–'}</td>
           <td class="muted n" data-label="updated">{a.data.updated}</td>
         </tr>))}
       </tbody>
