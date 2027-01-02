@@ -132,13 +132,27 @@ const built = apps.reduce((m, a) => (a.data.updated > m ? a.data.updated : m), '
   <footer class="statusbar">
     <span>{apps.length} apps</span>
     <span>last update {built || '—'}</span>
-    <span class="hide-sm">no ads · no tracking</span>
+    <span id="visits" title="Daily visitors added up since 2 January 2027" hidden></span>
+    <span class="hide-sm">no ads · no cookies</span>
     <span class="hide-sm">↑↓ enter esc</span>
   </footer>
 
   <script>
     import { initShell } from '../shell';
     initShell();
+  </script>
+  <script>
+    // Anonymous visit count (no cookies). Counts only on the real site; stays hidden if the counter is unreachable.
+    const el = document.getElementById('visits');
+    if (el && location.hostname === 'opensourcealternative.xyz') {
+      fetch('https://c.opensourcealternative.xyz/', { method: navigator.webdriver ? 'GET' : 'POST' })
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then(({ visits }) => {
+          el.textContent = `${visits.toLocaleString('en-US')} ${visits === 1 ? 'visit' : 'visits'}`;
+          el.hidden = false;
+        })
+        .catch(() => {});
+    }
   </script>
 </body>
 </html>

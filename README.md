@@ -126,7 +126,7 @@ test/
 ```
 
 Built with [Astro](https://astro.build) as a static site; search by [Pagefind](https://pagefind.app). No
-tracking, no cookies, no server.
+cookies; the only server piece is a small anonymous visit counter.
 
 ## Contributing
 
