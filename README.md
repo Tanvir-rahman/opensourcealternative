@@ -29,11 +29,13 @@ that, one app at a time, and says "not checked" instead of guessing.
 | [Chatwoot](https://opensourcealternative.xyz/apps/chatwoot/) | Intercom, Zendesk | support-chat | open core | 2027-01-01 |
 | [Zammad](https://opensourcealternative.xyz/apps/zammad/) | Zendesk | support-chat | OSI-approved | 2027-01-01 |
 | [EspoCRM](https://opensourcealternative.xyz/apps/espocrm/) | HubSpot, Salesforce | crm | open core | 2027-01-01 |
+| [SuiteCRM](https://opensourcealternative.xyz/apps/suitecrm/) | Salesforce | crm | OSI-approved | 2027-01-02 |
 | [Twenty](https://opensourcealternative.xyz/apps/twenty/) | HubSpot, Salesforce | crm | open core | 2027-01-01 |
 | [Formbricks](https://opensourcealternative.xyz/apps/formbricks/) | Typeform | forms | open core | 2027-01-01 |
 | [HeyForm](https://opensourcealternative.xyz/apps/heyform/) | Typeform | forms | OSI-approved | 2027-01-01 |
 | [OpenProject](https://opensourcealternative.xyz/apps/openproject/) | Jira | project-tracking | OSI-approved | 2027-01-01 |
 | [Plane](https://opensourcealternative.xyz/apps/plane/) | Jira | project-tracking | open core | 2027-01-01 |
+| [Taiga](https://opensourcealternative.xyz/apps/taiga/) | Jira | project-tracking | OSI-approved | 2027-01-02 |
 <!-- apps:end -->
 
 Licence types are explained on the [method page](https://opensourcealternative.xyz/method/#licence-types).

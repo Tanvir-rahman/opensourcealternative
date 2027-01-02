@@ -1,0 +1,51 @@
+name: SuiteCRM
+cluster: crm
+replaces: [Salesforce]
+summary: Open-source PHP CRM covering sales, marketing and service, with workflows, reports, and quotes and invoices built in.
+website: https://suitecrm.com
+repo: https://github.com/SuiteCRM/SuiteCRM-Core
+licence:
+  value: AGPL-3.0 (SuiteCRM 8, SuiteCRM-Core repository)
+  kind: osi
+  source: https://github.com/SuiteCRM/SuiteCRM-Core/blob/hotfix/LICENSE.txt
+  checked: "2027-01-02"
+reality:
+  - sign: "+"
+    text: Workflow automation (the module formerly called Advanced Open Workflow) is built in
+    source: https://docs.suitecrm.com/admin/administration-panel/workflow/
+    checked: "2027-01-02"
+  - sign: "+"
+    text: Reports with tables or charts, which can be shared, exported and scheduled for delivery by email
+    source: https://docs.suitecrm.com/8.x/user/insights/reports/
+    checked: "2027-01-02"
+  - sign: "+"
+    text: Quotes, invoices and contracts modules with shared product line items
+    source: https://docs.suitecrm.com/8.x/user/sales-relationships/quotes-invoices-contracts/
+    checked: "2027-01-02"
+  - sign: "+"
+    text: V8 REST API authenticated with OAuth2 bearer tokens
+    source: https://docs.suitecrm.com/developer/integration-api/v8/endpoints/
+    checked: "2027-01-02"
+  - sign: "+"
+    text: SAML single sign-on is configurable from version 8.7.0
+    source: https://docs.suitecrm.com/8.x/admin/configuration/saml/8.7.0-saml-configuration/
+    checked: "2027-01-02"
+  - sign: "+"
+    text: Two-way calendar sync with Google Calendar or a CalDAV server
+    source: https://docs.suitecrm.com/8.x/user/integrations/calendar-sync/
+    checked: "2027-01-02"
+requirements:
+  value: SuiteCRM 8.10.x on Linux, Unix or Mac OS with PHP 8.2, 8.3 or 8.4 + Apache 2.4 + MariaDB (10.6, 10.11, 11.4, 11.8) or MySQL (8.0, 8.4); no documented minimum RAM or CPU
+  source: https://docs.suitecrm.com/8.x/admin/compatibility-matrix/
+  checked: "2027-01-02"
+running_cost:
+  value: not checked
+import_path:
+  value: Built-in Import Wizard for CSV files; no official Salesforce importer found in the documentation
+  source: https://docs.suitecrm.com/8.x/user/core-concepts/record-management/
+  checked: "2027-01-02"
+last_release:
+  value: v8.10.4, released 2026-12-18
+  source: https://github.com/SuiteCRM/SuiteCRM-Core/releases/tag/v8.10.4
+  checked: "2027-01-02"
+updated: "2027-01-02"

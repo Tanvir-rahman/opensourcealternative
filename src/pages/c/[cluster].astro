@@ -10,16 +10,34 @@ export function getStaticPaths() {
 const { cluster } = Astro.params;
 const apps = (await getCollection('apps')).filter((a) => a.data.cluster === cluster).sort((a, b) => a.data.name.localeCompare(b.data.name));
 const replaces = [...new Set(apps.flatMap((a) => a.data.replaces))];
+// Plain-English category name for titles and the opening sentence (the slug stays in the folder label).
+const NOUN: Record<string, string> = {
+  'e-signature': 'e-signature', scheduling: 'scheduling', 'support-chat': 'support chat', crm: 'CRM', forms: 'form builder', 'project-tracking': 'project tracking',
+};
+const noun = NOUN[cluster!] ?? cluster;
+const list = (xs: string[], join = 'and') => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${join} ${xs.at(-1)}`);
+const names = (kind: string) => apps.filter((a) => a.data.licence.kind === kind).map((a) => a.data.name);
+const osi = names('osi');
+const core = names('open-core');
+const heading = replaces.length ? `Open source ${list(replaces)} alternatives` : `Self-hosted ${noun} apps`;
+const title = replaces.length ? `${heading}: ${apps.length} ${noun} apps compared` : heading;
 const schema = [{
-  '@type': 'ItemList', name: `Self-hosted ${cluster} apps`,
+  '@type': 'ItemList', name: heading,
   itemListElement: apps.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.data.name, url: abs(`/apps/${a.id}/`, Astro.site) })),
 }];
 ---
-<Base title={`Self-hosted ${cluster} apps`} description={`Open source ${cluster} apps${replaces.length ? ` replacing ${replaces.join(', ')}` : ''}: what each charges for when self-hosted.`}
+<Base title={title} description={`${heading}: ${apps.length ? `${list(apps.map((a) => a.data.name))} compared on` : ''} what each charges for when self-hosted, licence and last update, with sources.`}
   path={`${cluster}/`} noindex={apps.length < HUB_MIN} schema={schema} trail={[{ label: cluster, href: `/c/${cluster}/` }]}>
-  <p class="eyebrow">folder · {apps.length} files</p>
-  <h1>{cluster}/</h1>
-  {replaces.length > 0 && <p class="lede">Open source apps that replace {replaces.join(', ')}. Red count = things that are paid or missing even when you host it yourself.</p>}
+  <p class="eyebrow">{cluster}/ · {apps.length} files</p>
+  <h1>{heading}</h1>
+  {apps.length > 0 && (
+    <p class="lede">
+      {list(apps.map((a) => a.data.name))} {apps.length > 1 ? 'are' : 'is'} open source {noun} {apps.length > 1 ? 'apps' : 'app'} you can host yourself instead of {list(replaces, 'or')}.
+      {osi.length > 0 && ` ${list(osi)} ${osi.length > 1 ? 'are' : 'is'} fully open source.`}
+      {core.length > 0 && ` ${list(core)} ${core.length > 1 ? 'are' : 'is'} open core: some features stay paid even when self-hosted.`}
+      {' '}Green count = free when you host it; red = paid or missing.
+    </p>
+  )}
   {apps.length === 0 ? <p class="muted">Nothing checked in this folder yet.</p> : (
     <div class="scroll"><table class="rows">
       <thead><tr><th scope="col">file</th><th scope="col">replaces</th><th scope="col">licence</th><th scope="col">free</th><th scope="col">paid/missing</th><th scope="col">updated</th></tr></thead>

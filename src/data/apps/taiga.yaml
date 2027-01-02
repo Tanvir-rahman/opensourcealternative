@@ -1,0 +1,51 @@
+name: Taiga
+cluster: project-tracking
+replaces: [Jira]
+summary: Open-source agile project management tool with Scrum backlogs and sprints, Kanban boards, epics, and issue tracking.
+website: https://taiga.io
+repo: https://github.com/taigaio/taiga-back
+licence:
+  value: MPL-2.0 (backend, taiga-back); the web frontend (taiga-front) is AGPL-3.0; paid plans are hosting and support only
+  kind: osi
+  source: https://github.com/taigaio/taiga-back/blob/main/LICENSE
+  checked: "2027-01-02"
+reality:
+  - sign: "+"
+    text: Kanban boards with swimlanes and WIP limits are part of the open-source app
+    source: https://taiga.io/
+    checked: "2027-01-02"
+  - sign: "+"
+    text: Scrum backlog and sprint planning with epics, sub-tasks, and project- and sprint-level burndown charts
+    source: https://taiga.io/
+    checked: "2027-01-02"
+  - sign: "+"
+    text: A documented REST API is part of the open-source backend
+    source: https://docs.taiga.io/api.html
+    checked: "2027-01-02"
+  - sign: "+"
+    text: GitHub OAuth login is built in (disabled by default; you enable it in the production settings)
+    source: https://docs.taiga.io/setup-production.html
+    checked: "2027-01-02"
+  - sign: "-"
+    text: No built-in LDAP login; LDAP and Kerberos exist only as community-developed plugins
+    source: https://community.taiga.io/t/how-to-extend-taiga/160
+    checked: "2027-01-02"
+  - sign: "-"
+    text: The Jira importer does not support Jira releases from 8.6 on (tested up to 8.3.5)
+    source: https://docs.taiga.io/importers.html
+    checked: "2027-01-02"
+requirements:
+  value: Docker (>= 19.03.0) is the recommended install; a source install needs Python (>= 3.8, < 3.12), Node.js, NGINX, PostgreSQL (>= 9.4, < 14) and RabbitMQ on at least 1GB RAM and 20GB free storage
+  source: https://docs.taiga.io/setup-production.html
+  checked: "2027-01-02"
+running_cost:
+  value: not checked
+import_path:
+  value: Official Jira importer, supported up to Jira 8.3.5 (8.3.5-8.5.x might work; 8.6 and later not supported)
+  source: https://docs.taiga.io/importers.html
+  checked: "2027-01-02"
+last_release:
+  value: taiga-back 6.10.2, released 2026-07-02 (from the changelog; the project does not publish GitHub releases)
+  source: https://github.com/taigaio/taiga-back/blob/main/CHANGELOG.md
+  checked: "2027-01-02"
+updated: "2027-01-02"
