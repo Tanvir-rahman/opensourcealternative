@@ -14,9 +14,16 @@ To fix a fact, open the app's file in `src/data/apps` on GitHub and press the pe
 3. Fill it in. One file per app.
 4. Optional: run `npm ci && npm run readme` (Node 24) to add the app to the table in README.md. A maintainer does it otherwise.
 5. Optional: run the same checks as CI with `npm run check && npm test && npm run build`.
-6. Open a pull request. The checks run on it automatically; a failing check names the file and the rule.
+6. Open a pull request.
 
-A new category also needs an entry in `clusters` and `CLUSTER_LABEL` (both in `src/site.ts`).
+## What happens to a pull request
+- The checks run automatically. On your first pull request, a maintainer has to start them.
+- `main` is protected, so a pull request can be merged only after the checks pass. A failing check names the file and the rule;
+  push a fix to the same branch and it runs again.
+- A maintainer opens your sources and may ask for changes. Once merged, the change is live within minutes.
+
+## Add a category
+A new category needs an entry in `clusters` and `CLUSTER_LABEL` (both in `src/site.ts`).
 
 ## Add a comparison
 Create `src/data/compare/<a>-vs-<b>.yaml` with `a`, `b` (app file names), `verdict`, `pick_a_if`,

@@ -13,9 +13,18 @@ Lists of open source alternatives tell you an app exists. They rarely tell you t
 enterprise licence, or that the self-hosted edition drops the feature you came for. Each page here answers
 that, one app at a time, and says "not checked" instead of guessing.
 
-| Home | App page | Comparison |
+[![Home page: categories on the left, apps with their GitHub numbers on the right](docs/home.png)](https://opensourcealternative.xyz/)
+
+| App page | Comparison | Suggest an app |
 | --- | --- | --- |
-| [![Home page: index of apps by category](docs/home.png)](https://opensourcealternative.xyz/) | [![App page: the self-host reality check for Documenso](docs/app.png)](https://opensourcealternative.xyz/apps/documenso/) | [![Comparison page: Chatwoot vs Zammad](docs/compare.png)](https://opensourcealternative.xyz/compare/chatwoot-vs-zammad/) |
+| [![App page for Documenso: GitHub numbers, then what is free and what is paid](docs/app.png)](https://opensourcealternative.xyz/apps/documenso/) | [![Comparison page: Chatwoot vs Zammad](docs/compare.png)](https://opensourcealternative.xyz/compare/chatwoot-vs-zammad/) | [![The form that turns a suggestion into a pull request](docs/suggest.png)](https://opensourcealternative.xyz/contribute/) |
+
+## What each page shows
+
+- **Free or paid:** every checked feature, marked free when you host it, or paid or missing, with its source.
+- **Project activity:** stars, last update, open issues and contributors, read from GitHub at every build and refreshed daily.
+- **Practical facts:** licence, server requirements, running cost, import path and last release.
+- **Side by side:** comparisons that say when to pick each app.
 
 ## Apps
 
@@ -53,8 +62,9 @@ flowchart LR
   D -- pass --> E[Deploy to GitHub Pages<br/>opensourcealternative.xyz]
 ```
 
-Pull requests from forks run with a read-only token and no secrets. Only a merge to `main` can publish, and
-the deploy job runs only after the same checks pass on that commit.
+`main` is protected: every change arrives by pull request, and it can be merged only after the checks pass.
+Pull requests from forks run with a read-only token and no secrets. Publishing happens only from `main`, after the
+same checks pass on that commit, and once a day to refresh the GitHub numbers.
 
 ## Data model
 
@@ -103,6 +113,9 @@ npm run readme     # rewrite the app table above from src/data
 sh scripts/screenshots.sh   # re-take docs/*.png from dist/ (needs Chrome and Python 3)
 ```
 
+The GitHub numbers appear only when `GITHUB_TOKEN` is set during the build; any token that can read public
+repositories works. Without it, the site builds normally and leaves them out.
+
 ## Project structure
 
 ```
@@ -111,6 +124,9 @@ src/
   data/compare/*.yaml     one file per comparison
   content.config.ts       data schema
   site.ts                 brand, categories, URL helpers
+  github.ts, stats.ts     stars, issues, contributors and last update for each app
+  suggest.ts              turns the suggestion form into a data file and a GitHub link
+  visits.ts               visitor total at build time
   changelog.ts            "recently changed" log from git history (pure, tested)
   pages/                  routes: home, apps, compare, categories, feed, sitemap, llms.txt
   components/, layouts/   page building blocks
@@ -130,7 +146,8 @@ cookies; the only server piece is a small anonymous visit counter.
 
 ## Contributing
 
-Adding an app or fixing a fact is a pull request that edits one YAML file. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The quickest way is the [suggestion form](https://opensourcealternative.xyz/contribute/): it writes the data file and
+opens it on GitHub as a pull request. Nothing to install. To edit files yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 Please follow the [code of conduct](CODE_OF_CONDUCT.md). Security issues: see [SECURITY.md](SECURITY.md).
 
 ## Licence

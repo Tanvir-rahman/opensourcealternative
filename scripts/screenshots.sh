@@ -8,11 +8,12 @@ python3 -m http.server "$PORT" --bind 127.0.0.1 --directory dist >/dev/null 2>&1
 SERVER=$!
 trap 'kill $SERVER' EXIT
 sleep 1
-shot() { # name path
+shot() { # name path height
   # alarm: a hung headless Chrome must not hang the script
   perl -e 'alarm 30; exec @ARGV' "$CHROME" --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
-    --window-size=1280,800 --virtual-time-budget=3000 --screenshot="docs/$1.png" "http://127.0.0.1:$PORT$2" 2>/dev/null
+    --window-size=1280,$3 --virtual-time-budget=3000 --screenshot="docs/$1.png" "http://127.0.0.1:$PORT$2" 2>/dev/null
 }
-shot home /
-shot app /apps/documenso/
-shot compare /compare/chatwoot-vs-zammad/
+shot home / 1180
+shot app /apps/documenso/ 1000
+shot compare /compare/chatwoot-vs-zammad/ 1000
+shot suggest /contribute/ 1000
