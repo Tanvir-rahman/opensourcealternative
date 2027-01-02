@@ -103,6 +103,8 @@ test('every category has a label', () => {
   assert.deepEqual(Object.keys(CLUSTER_LABEL).sort(), [...clusters].sort());
 });
 
-test('README app table matches src/data (fix: npm run readme)', () => {
-  assert.equal(readmeTable(), appTable(apps));
+// A reminder, not a failure: people who add an app in the browser on GitHub cannot run npm.
+test('README app table matches src/data (fix: npm run readme)', (t) => {
+  assert.ok(readmeTable(), 'README.md lost its apps:start ... apps:end block');
+  if (readmeTable() !== appTable(apps)) t.diagnostic('README.md app table is out of date. Maintainer: run npm run readme');
 });

@@ -2,10 +2,11 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Fact from '../../components/Fact.astro';
-import Diff from '../../components/Diff.astro';
+import Ledger from '../../components/Ledger.astro';
+import Tally from '../../components/Tally.astro';
 import SponsorSlot from '../../components/SponsorSlot.astro';
-import { url, abs } from '../../site';
-import { count } from '../../github';
+import { CLUSTER_LABEL, LICENCE_LABEL, url, abs } from '../../site';
+import RepoStats from '../../components/RepoStats.astro';
 import { repoStats, today } from '../../stats';
 
 export async function getStaticPaths() {
@@ -13,10 +14,10 @@ export async function getStaticPaths() {
 }
 const { app } = Astro.props as { app: CollectionEntry<'apps'> };
 const d = app.data;
-const kind = { osi: 'OSI open source', 'open-core': 'open core', 'source-available': 'source available', 'not checked': 'not checked' }[d.licence.kind];
+const nameOf = new Map((await getCollection('apps')).map((a) => [a.id, a.data.name]));
 const peers = (await getCollection('apps')).filter((a) => a.data.cluster === d.cluster && a.id !== app.id);
 const compares = (await getCollection('compare')).filter((c) => c.data.a.id === app.id || c.data.b.id === app.id);
-const gh = (await repoStats()).get(d.repo);
+const hasStats = (await repoStats()).has(d.repo);
 const paid = d.reality.filter((l) => l.sign === '-').length;
 const title = `${d.name} self-hosted: limitations, licence, requirements`;
 // One plain sentence a search or answer engine can quote. Built only from the sourced fields below.
@@ -35,51 +36,63 @@ const schema = [{
   },
 }];
 ---
-<Base title={title}
+<Base title={title} category={d.cluster}
   description={`${d.name} as a self-hosted ${d.replaces.join(' / ')} alternative: what is free, what is paid, licence, requirements. Each checked fact links its source and date.`}
-  path={`${d.cluster}/${app.id}.md`} schema={schema}
-  trail={[{ label: d.cluster, href: `/c/${d.cluster}/` }, { label: `${app.id}.md`, name: d.name, href: `/apps/${app.id}/` }]}>
-  <p class="eyebrow">{d.cluster} · replaces {d.replaces.join(', ')} · updated {d.updated}</p>
-  <h1 data-pagefind-meta="title">{d.name}</h1>
-  <p class="lede">{d.edition ? `${d.name}'s self-hostable edition, ${d.edition},` : d.name} is {what} alternative to {d.replaces.join(' and ')} that you can host yourself{d.caveat && <>, but {d.caveat}</>}. Self-hosted, <strong>{paid === 0 ? 'nothing we checked is paywalled' : `${paid} of ${d.reality.length} things we checked ${paid === 1 ? 'is' : 'are'} paid or missing`}</strong>. Every line below links its source.</p>
-  <p class="prose">{d.summary}</p>
+  schema={schema}
+  trail={[{ label: CLUSTER_LABEL[d.cluster], href: `/c/${d.cluster}/` }, { label: d.name, href: `/apps/${app.id}/` }]}>
+  <div class="wrap page">
+    <header class="app-head">
+      <div>
+        <h1 data-pagefind-meta="title">{d.name}</h1>
+        <p class="lede">{d.edition ? `${d.name}'s self-hostable edition, ${d.edition},` : d.name} is {what} alternative to {d.replaces.join(' and ')} that you can host yourself{d.caveat && <>, but {d.caveat}</>}. Self-hosted, <strong>{paid === 0 ? 'nothing we checked is paywalled' : `${paid} of ${d.reality.length} things we checked ${paid === 1 ? 'is' : 'are'} paid or missing`}</strong>.</p>
+        <p class="muted">{d.summary}</p>
+      </div>
+      <div class="app-side">
+        <Tally lines={d.reality} />
+        <p class="actions"><a class="btn" href={d.website} rel="noopener">Visit website</a><a class="btn quiet" href={d.repo} rel="noopener">Source code</a></p>
+        <p class="muted small">Updated {d.updated}</p>
+      </div>
+    </header>
 
-  <h2>what is free and what is paid when you self-host {d.name}?</h2>
-  <Diff id={app.id} lines={d.reality} />
+    {hasStats && (
+      <section class="activity" aria-labelledby="gh-h">
+        <h2 id="gh-h">{d.name} on GitHub</h2>
+        <RepoStats repo={d.repo} full />
+        <p class="muted small">Read from GitHub on {today}. Last update is the latest change to the code.</p>
+      </section>
+    )}
 
-  <h2>licence, requirements and running cost</h2>
-  <dl class="facts">
-    <dt>licence</dt><dd><Fact f={d.licence} /></dd>
-    <dt>licence type</dt><dd><span>{kind} <a href={url('/method/#licence-types')} class="muted">what this means</a></span></dd>
-    <dt>requirements</dt><dd><Fact f={d.requirements} /></dd>
-    <dt>running cost / mo</dt><dd><Fact f={d.running_cost} /></dd>
-    <dt>import path</dt><dd><Fact f={d.import_path} /></dd>
-    <dt>last release</dt><dd><Fact f={d.last_release} /></dd>
-    <dt>links</dt><dd><span><a href={d.website} rel="noopener">website ↗</a> · <a href={d.repo} rel="noopener">source ↗</a></span></dd>
-  </dl>
+    <h2 class="visually-hidden">What is free and what is paid when you self-host {d.name}?</h2>
+    <Ledger name={d.name} lines={d.reality} />
 
-  {gh && (
-    <>
-      <h2>{d.name} on GitHub</h2>
-      <dl class="facts">
-        <dt>stars</dt><dd>{count(gh.stars)}</dd>
-        <dt>open issues</dt><dd>{gh.openIssues === null ? 'not tracked on GitHub' : <a href={`${d.repo}/issues`} rel="noopener">{count(gh.openIssues)}</a>}</dd>
-        <dt>open pull requests</dt><dd>{count(gh.openPulls)}</dd>
-        <dt>forks</dt><dd>{count(gh.forks)}</dd>
-        {gh.lastPush && <><dt>last push</dt><dd>{gh.lastPush}</dd></>}
-        {gh.archived && <><dt>status</dt><dd class="m">archived: the repository is read-only</dd></>}
-      </dl>
-      <p class="note">Read from <a href={d.repo} rel="noopener">{d.repo.replace('https://github.com/', '')}</a> on {today}. Stars show attention, not quality.</p>
-    </>
-  )}
+    <div class="split">
+      <section>
+        <h2>Licence, requirements and running cost</h2>
+        <dl class="facts">
+          <dt>Licence</dt><dd><Fact f={d.licence} /></dd>
+          <dt>Licence type</dt><dd>{LICENCE_LABEL[d.licence.kind]} <span class="src"><a href={url('/method/#licence-types')}>What this means</a></span></dd>
+          <dt>Requirements</dt><dd><Fact f={d.requirements} /></dd>
+          <dt>Monthly running cost</dt><dd><Fact f={d.running_cost} /></dd>
+          <dt>Import path</dt><dd><Fact f={d.import_path} /></dd>
+          <dt>Last release</dt><dd><Fact f={d.last_release} /></dd>
+        </dl>
+      </section>
+      <aside>
+        {(compares.length > 0 || peers.length > 0) && (
+          <section>
+            <h2>Also consider</h2>
+            <ul class="links" role="list">
+              {compares.map((c) => <li><a href={url(`/compare/${c.id}/`)}>{nameOf.get(c.data.a.id)} vs {nameOf.get(c.data.b.id)}</a></li>)}
+              {peers.map((p) => <li><a href={url(`/apps/${p.id}/`)}>{p.data.name}</a></li>)}
+            </ul>
+          </section>
+        )}
+      </aside>
+    </div>
 
-  <SponsorSlot />
+    <SponsorSlot />
 
-  {(compares.length > 0 || peers.length > 0) && <h2>related</h2>}
-  <ul class="btnrow">
-    {compares.map((c) => <li><a href={url(`/compare/${c.id}/`)}>{c.id}.diff</a></li>)}
-    {peers.map((p) => <li><a href={url(`/apps/${p.id}/`)}>{p.id}.md</a></li>)}
-  </ul>
 
-  <p class="note">Facts are read from each project's own docs, licence and pricing pages on the date shown; "not checked yet" means we have not confirmed it. Nothing here is tested on our servers yet. Not affiliated with {d.name}; names are used only to identify the products.</p>
+    <p class="note">Facts are read from each project's own docs, licence and pricing pages on the date shown; "not checked yet" means we have not confirmed it. Nothing here is tested on our servers yet. Not affiliated with {d.name}; names are used only to identify the products.</p>
+  </div>
 </Base>

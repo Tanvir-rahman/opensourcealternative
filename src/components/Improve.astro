@@ -1,0 +1,16 @@
+---
+// Ends every page with the way to contribute: the repository, where changes arrive as pull requests.
+import { REPO_URL, url } from '../site';
+interface Props { category?: string }
+const { category } = Astro.props;
+---
+<aside class="improve">
+  <div>
+    <h2>Help improve this site</h2>
+    <p>Everything here is open on GitHub. Fix a fact or add an app by sending a pull request.</p>
+  </div>
+  <p class="actions">
+    <a class="btn" href={REPO_URL} rel="noopener">Open GitHub repository</a>
+    {Astro.url.pathname !== url('/contribute/') && <a class="btn quiet" href={url(`/contribute/${category ? `?category=${category}` : ''}`)}>Suggest an app</a>}
+  </p>
+</aside>

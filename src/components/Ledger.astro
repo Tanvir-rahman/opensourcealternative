@@ -1,0 +1,25 @@
+---
+// The self-host reality check: what is free on green, what is paid or missing on a yellow price tag.
+interface Line { sign: '+' | '-'; text: string; source: string; checked: string }
+interface Props { name: string; lines: Line[] }
+const { name, lines } = Astro.props;
+const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+const sides = [
+  { key: 'free', title: 'Free when you host it', none: 'Nothing we checked is free.', lines: lines.filter((l) => l.sign === '+') },
+  { key: 'paid', title: 'Paid or missing', none: 'Nothing we checked is paid or missing.', lines: lines.filter((l) => l.sign === '-') },
+];
+---
+<div class="ledger">
+  {sides.map((s) => (
+    <section class:list={['side', s.key, { none: s.lines.length === 0 }]} aria-label={`${name}: ${s.title.toLowerCase()}`}>
+      <h3>{s.title} <span class="n">{s.lines.length}</span></h3>
+      {s.lines.length === 0 ? <p>{s.none}</p> : (
+        <ul role="list">
+          {s.lines.map((l) => (
+            <li>{l.text}<span class="src" data-pagefind-ignore><a href={l.source} rel="noopener">{host(l.source)}</a>, read {l.checked}</span></li>
+          ))}
+        </ul>
+      )}
+    </section>
+  ))}
+</div>

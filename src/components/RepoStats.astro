@@ -1,0 +1,24 @@
+---
+// A project's GitHub numbers: how used, how alive, how big a team. Renders nothing when they could not be read.
+import { count, day, short } from '../github';
+import { repoStats } from '../stats';
+interface Props { repo: string; full?: boolean } // full: exact numbers, plus pull requests and forks
+const { repo, full = false } = Astro.props;
+const g = (await repoStats()).get(repo);
+const n = full ? count : short;
+const items: [string, string | null, string?][] = g ? [
+  ['Stars', n(g.stars)],
+  ['Last update', g.lastUpdate && day(g.lastUpdate)],
+  ['Open issues', g.openIssues === null ? null : n(g.openIssues), `${repo}/issues`],
+  ['Contributors', g.contributors === null ? null : n(g.contributors)],
+  ...(full ? [['Pull requests', n(g.openPulls), `${repo}/pulls`], ['Forks', n(g.forks)]] as [string, string, string][] : []),
+] : [];
+---
+{g && (
+  <dl class:list={['repo', { full }]} data-pagefind-ignore>
+    {items.filter(([, v]) => v).map(([label, v, href]) => (
+      <div><dt>{label}</dt><dd>{full && href ? <a href={href} rel="noopener">{v}</a> : v}</dd></div>
+    ))}
+    {g.archived && <div><dt>Status</dt><dd>Archived</dd></div>}
+  </dl>
+)}

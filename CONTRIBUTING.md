@@ -2,11 +2,17 @@
 
 Add an app or fix a fact. Merged changes are published to https://opensourcealternative.xyz automatically.
 
-## Add an app
+## Add an app in the browser
+Fill in the form at https://opensourcealternative.xyz/contribute/. It writes the data file and opens it on GitHub, where
+"Propose changes" turns it into a pull request. Nothing to install.
+
+To fix a fact, open the app's file in `src/data/apps` on GitHub and press the pencil icon.
+
+## Add an app by hand
 1. Fork this repository.
 2. Copy `src/data/apps/EXAMPLE.yaml.txt` to `src/data/apps/<app-name>.yaml` (lowercase, hyphens).
 3. Fill it in. One file per app.
-4. Run `npm ci && npm run readme` (Node 24) to add the app to the table in README.md.
+4. Optional: run `npm ci && npm run readme` (Node 24) to add the app to the table in README.md. A maintainer does it otherwise.
 5. Optional: run the same checks as CI with `npm run check && npm test && npm run build`.
 6. Open a pull request. The checks run on it automatically; a failing check names the file and the rule.
 

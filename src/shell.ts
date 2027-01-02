@@ -1,15 +1,7 @@
-// Tree drawer (mobile) + bottom command bar search over Pagefind.
+// Header search over Pagefind.
 type Hit = { url: string; title: string; excerpt: string };
 
 export function initShell() {
-  const body = document.body;
-  const toggle = document.querySelector<HTMLButtonElement>('.tree-toggle')!;
-  const setTree = (open: boolean) => {
-    body.classList.toggle('tree-open', open);
-    toggle.setAttribute('aria-expanded', String(open));
-  };
-  toggle.addEventListener('click', () => setTree(!body.classList.contains('tree-open')));
-
   const q = document.querySelector<HTMLInputElement>('#q')!;
   const list = document.querySelector<HTMLUListElement>('#q-results')!;
   let hits: Hit[] = [];
@@ -51,7 +43,7 @@ export function initShell() {
             li.append(a);
             return li;
           })
-        : [Object.assign(document.createElement('li'), { className: 'none', textContent: pf === null ? 'search index builds with npm run build' : 'no match' })]),
+        : [Object.assign(document.createElement('li'), { className: 'none', textContent: pf === null ? 'Search works after npm run build' : 'No matches. Try an app name or a feature, such as SSO.' })]),
     );
     if (active >= 0) q.setAttribute('aria-activedescendant', `hit-${active}`);
     else q.removeAttribute('aria-activedescendant');
@@ -85,10 +77,19 @@ export function initShell() {
     }
   });
 
+  // Leaving the search closes the list; coming back with text in the box reopens it.
+  const box = q.closest('.search')!;
+  box.addEventListener('focusout', (e) => {
+    if (box.contains((e as FocusEvent).relatedTarget as Node | null)) return;
+    list.hidden = true;
+    q.setAttribute('aria-expanded', 'false');
+  });
+  list.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the box so a click lands on the result
+  q.addEventListener('focus', () => { if (q.value.trim()) render(); });
+
   document.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     const typing = t.closest('input, textarea, [contenteditable]');
     if (e.key === '/' && !typing) { e.preventDefault(); q.focus(); }
-    if (e.key === 'Escape' && body.classList.contains('tree-open')) { setTree(false); toggle.focus(); }
   });
 }
