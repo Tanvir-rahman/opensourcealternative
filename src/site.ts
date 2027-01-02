@@ -6,8 +6,8 @@ export const REPO_ISSUES = `${REPO_URL}/issues`;
 export const CONTACT_EMAIL = ''; // optional; GitHub is the contact route
 // The site URL lives in astro.config.mjs (SITE_URL env, default domain there). Nothing else hard-codes it.
 
-// A category ("hub") page is indexed only once it has this many checked apps.
-export const HUB_MIN = 3;
+// A category ("hub") page is indexed only once it has this many checked apps: below two there is nothing to compare.
+export const HUB_MIN = 2;
 
 // Categories. Adding one: add it here and to CLUSTER_LABEL (a test checks both agree).
 export const clusters = ['e-signature', 'scheduling', 'support-chat', 'crm', 'forms', 'project-tracking'] as const;

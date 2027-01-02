@@ -14,8 +14,9 @@ export const GET: APIRoute = async ({ site }) => {
     ...apps.map((a): [string, string] => [`/apps/${a.id}/`, a.data.updated]),
     ...compares.map((c): [string, string] => [`/compare/${c.id}/`, c.data.updated]),
     ...clusters
-      .filter((c) => apps.filter((a) => a.data.cluster === c).length >= HUB_MIN)
-      .map((c): [string] => [`/c/${c}/`]),
+      .map((c) => ({ c, dates: apps.filter((a) => a.data.cluster === c).map((a) => a.data.updated).sort() }))
+      .filter(({ dates }) => dates.length >= HUB_MIN)
+      .map(({ c, dates }): [string, string] => [`/c/${c}/`, dates.at(-1)!]),
     ['/method/'], ['/about/'], ['/corrections/'], ['/contribute/'],
   ];
   const body = `<?xml version="1.0" encoding="UTF-8"?>

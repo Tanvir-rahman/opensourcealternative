@@ -17,7 +17,7 @@ const rows = [
   ['Licence', 'licence'], ['Requirements', 'requirements'], ['Monthly running cost', 'running_cost'],
   ['Import path', 'import_path'], ['Last release', 'last_release'],
 ] as const;
-const title = `${a.data.name} vs ${b.data.name} (self-hosted)`;
+const title = `${a.data.name} vs ${b.data.name}: self-hosted free vs paid features`;
 const page = abs(`/compare/${c.id}/`, Astro.site);
 const org = { '@id': `${abs('/', Astro.site)}#org` };
 const schema = [{

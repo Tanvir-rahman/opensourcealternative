@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import Tally from './Tally.astro';
 import { CLUSTER_LABEL, LICENCE_LABEL, url } from '../site';
 import RepoStats from './RepoStats.astro';
-interface Props { apps: CollectionEntry<'apps'>[]; heading?: 'h2' | 'h4' }
+interface Props { apps: CollectionEntry<'apps'>[]; heading?: 'h2' | 'h3' }
 const { apps, heading: H = 'h2' } = Astro.props;
 // Everything the home page filter looks at: names, category, paid products and every checked fact.
 const find = ({ data: d }: CollectionEntry<'apps'>) =>
@@ -11,7 +11,7 @@ const find = ({ data: d }: CollectionEntry<'apps'>) =>
 ---
 <ul class="apps" role="list">
   {apps.map((a) => (
-      <li class="app" data-find={H === 'h4' ? find(a) : undefined}>
+      <li class="app" data-find={H === 'h3' ? find(a) : undefined}>
         <div class="app-name">
           <H><a href={url(`/apps/${a.id}/`)}>{a.data.name}</a></H>
           <p>Replaces {a.data.replaces.join(' and ')}</p>

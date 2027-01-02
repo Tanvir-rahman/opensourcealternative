@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { clusters } from '../../content.config';
+import Fact from '../../components/Fact.astro';
 import AppRows from '../../components/AppRows.astro';
 import { CLUSTER_LABEL, url, abs, HUB_MIN } from '../../site';
 
@@ -23,7 +24,8 @@ const names = (kind: string) => apps.filter((a) => a.data.licence.kind === kind)
 const osi = names('osi');
 const core = names('open-core');
 const heading = replaces.length ? `Open source ${list(replaces)} alternatives` : `Self-hosted ${noun} apps`;
-const title = replaces.length ? `${heading}: ${apps.length} ${noun} apps compared` : heading;
+const title = replaces.length ? `${heading}: ${apps.length} ${noun} apps` : heading;
+const rows = [['Licence', 'licence'], ['Requirements', 'requirements'], ['Import path', 'import_path'], ['Last release', 'last_release']] as const;
 const schema = [{
   '@type': 'ItemList', name: heading,
   itemListElement: apps.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.data.name, url: abs(`/apps/${a.id}/`, Astro.site) })),
@@ -44,6 +46,37 @@ const schema = [{
       <>
         <p class="key"><span><i class="is-free" aria-hidden="true"></i> Free when you host it</span><span><i class="is-paid" aria-hidden="true"></i> Paid or missing</span></p>
         <AppRows apps={apps} />
+      </>
+    )}
+    {apps.length > 1 && (
+      <>
+        <section>
+          <h2>Which features still cost money or are missing when self-hosted?</h2>
+          <div class="costs">
+            {apps.map((a) => {
+              const lines = a.data.reality.filter((l) => l.sign === '-');
+              return (
+                <section>
+                  <h3><a href={url(`/apps/${a.id}/`)}>{a.data.name}</a></h3>
+                  {lines.length === 0 ? <p>Nothing we checked is paid or missing.</p> : (
+                    <ul>{lines.map((l) => <li>{l.text} <a class="src" href={l.source} rel="noopener">{new URL(l.source).hostname.replace(/^www\./, '')}, read {l.checked}</a></li>)}</ul>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        </section>
+        <section>
+          <h2>Licence, server requirements and import side by side</h2>
+          <table class="rows">
+            <thead><tr><td></td>{apps.map((a) => <th scope="col">{a.data.name}</th>)}</tr></thead>
+            <tbody>
+              {rows.map(([label, k]) => (
+                <tr><th scope="row">{label}</th>{apps.map((a) => <td data-label={a.data.name}><Fact f={a.data[k]} /></td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
       </>
     )}
     {compares.length > 0 && (
