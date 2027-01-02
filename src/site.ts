@@ -13,12 +13,17 @@ export const HUB_MIN = 3;
 export const clusters = ['e-signature', 'scheduling', 'support-chat', 'crm', 'forms', 'project-tracking'] as const;
 
 export const CLUSTER_LABEL: Record<string, string> = {
-  'e-signature': 'e-signature',
-  scheduling: 'scheduling',
-  'support-chat': 'support-chat',
-  crm: 'crm',
-  forms: 'forms',
-  'project-tracking': 'project-tracking',
+  'e-signature': 'E-signature',
+  scheduling: 'Scheduling',
+  'support-chat': 'Support chat',
+  crm: 'CRM',
+  forms: 'Forms',
+  'project-tracking': 'Project tracking',
+};
+
+// Reader-facing names for licence.kind in the data files. Explained on the method page.
+export const LICENCE_LABEL: Record<string, string> = {
+  osi: 'Open source', 'open-core': 'Open core', 'source-available': 'Source available', 'not checked': 'Not checked',
 };
 
 // Site path under the configured base. `base` defaults to Astro's BASE_URL; tests pass it explicitly.

@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Tally from './Tally.astro';
+import { CLUSTER_LABEL, LICENCE_LABEL, url } from '../site';
+import RepoStats from './RepoStats.astro';
+interface Props { apps: CollectionEntry<'apps'>[]; heading?: 'h2' | 'h4' }
+const { apps, heading: H = 'h2' } = Astro.props;
+// Everything the home page filter looks at: names, category, paid products and every checked fact.
+const find = ({ data: d }: CollectionEntry<'apps'>) =>
+  [d.name, CLUSTER_LABEL[d.cluster], d.replaces.join(' '), d.summary, LICENCE_LABEL[d.licence.kind], d.licence.value, ...d.reality.map((l) => l.text)].join(' ').toLowerCase();
+---
+<ul class="apps" role="list">
+  {apps.map((a) => (
+      <li class="app" data-find={H === 'h4' ? find(a) : undefined}>
+        <div class="app-name">
+          <H><a href={url(`/apps/${a.id}/`)}>{a.data.name}</a></H>
+          <p>Replaces {a.data.replaces.join(' and ')}</p>
+        </div>
+        <p class="app-sum">{a.data.summary}</p>
+        <div class="app-facts">
+          <Tally lines={a.data.reality} />
+          <span class="app-meta">{LICENCE_LABEL[a.data.licence.kind]}</span>
+        </div>
+        <RepoStats repo={a.data.repo} />
+      </li>
+  ))}
+</ul>

@@ -1,18 +1,28 @@
 ---
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/source-serif-4';
+import '@fontsource-variable/archivo/standard.css'; // weight + width axes
 import '../styles.css';
 import { getCollection } from 'astro:content';
-import { BRAND, TAGLINE, CLUSTER_LABEL, url, abs } from '../site';
+import { BRAND, TAGLINE, CLUSTER_LABEL, REPO_URL, url, abs } from '../site';
 import { clusters } from '../content.config';
+import { visitsAtBuild } from '../visits';
+import Visits from '../components/Visits.astro';
+import Improve from '../components/Improve.astro';
 
-// trail: breadcrumb after "~" (home); the last item is this page. Shown in the title bar and
+// trail: breadcrumb after Home; the last item is this page. Shown above the page content and
 // mirrored as BreadcrumbList structured data. schema: extra JSON-LD nodes for this page.
-type Crumb = { label: string; name?: string; href: string };
-interface Props { title: string; description: string; path: string; noindex?: boolean; trail?: Crumb[]; schema?: object[]; ogType?: string }
-const { title, description, path, noindex, trail = [], schema = [], ogType = 'website' } = Astro.props;
+// ownSearch: the page has its own search box, so the header leaves its one out.
+type Crumb = { label: string; href: string };
+// category: highlights that category in the sidebar.
+interface Props { title: string; description: string; category?: string; noindex?: boolean; ownSearch?: boolean; trail?: Crumb[]; schema?: object[]; ogType?: string }
+const { title, description, category, noindex, ownSearch, trail = [], schema = [], ogType = 'website' } = Astro.props;
 const apps = (await getCollection('apps')).sort((a, b) => a.data.name.localeCompare(b.data.name));
 const compares = await getCollection('compare');
+const visits = await visitsAtBuild();
+const cats = clusters.map((id) => {
+  const items = apps.filter((a) => a.data.cluster === id);
+  return { id, href: url(`/c/${id}/`), items };
+}).filter((c) => c.items.length > 0);
+const nameOf = (id: string) => apps.find((a) => a.id === id)?.data.name ?? id;
 const here = Astro.url.pathname;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // Brand suffix only while the title stays short enough not to be cut in results.
@@ -27,7 +37,7 @@ const graph = noindex ? [] : [
   ] : []),
   ...(trail.length ? [{
     '@type': 'BreadcrumbList',
-    itemListElement: [{ name: BRAND, href: '/' }, ...trail.map((c) => ({ name: c.name ?? c.label, href: c.href }))].map((c, i) => ({
+    itemListElement: [{ name: BRAND, href: '/' }, ...trail.map((c) => ({ name: c.label, href: c.href }))].map((c, i) => ({
       '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.href, site),
     })),
   }] : []),
@@ -45,7 +55,8 @@ const built = apps.reduce((m, a) => (a.data.updated > m ? a.data.updated : m), '
   <meta name="description" content={description} />
   {!noindex && <link rel="canonical" href={canonical} />}
   {noindex && <meta name="robots" content="noindex" />}
-  <meta name="color-scheme" content="dark" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#0a6b48" />
   <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
   <link rel="alternate" type="application/rss+xml" title={`${BRAND}: recently changed`} href={url('/changes.xml')} />
   <link rel="sitemap" type="application/xml" href={url('/sitemap.xml')} />
@@ -57,99 +68,127 @@ const built = apps.reduce((m, a) => (a.data.updated > m ? a.data.updated : m), '
   <meta property="og:image" content={ogImage} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="A self-host reality check drawn as a code diff: green plus lines free, red minus lines paid." />
+  <meta property="og:image:alt" content="Open source is free to self-host. Except for the parts that aren't. A yellow price tag marks what is paid." />
   <meta name="twitter:card" content="summary_large_image" />
   {graph.length > 0 && <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')} />}
   <slot name="head" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="titlebar">
-    <button class="tree-toggle" type="button" aria-controls="tree" aria-expanded="false">
-      <span aria-hidden="true">≡</span> files
-    </button>
-    <a class="brand" href={url('/')}>{BRAND}</a>
-    {trail.length
-      ? <nav class="crumb" aria-label="Breadcrumb"><a href={url('/')}>~</a>{trail.map((c, i) => i === trail.length - 1
-          ? <>/<span aria-current="page">{c.label}</span></>
-          : <>/<a href={url(c.href)}>{c.label}</a></>)}</nav>
-      : <span class="crumb" aria-label="Current file">~/{path}</span>}
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href={url('/')}><span class="mark" aria-hidden="true"></span>{BRAND}</a>
+      {!ownSearch && (
+      <div class="search" role="search">
+        <label for="q" class="visually-hidden">Search apps and paid features</label>
+        <input id="q" type="search" autocomplete="off" spellcheck="false"
+          placeholder="Search, e.g. SSO" role="combobox" aria-autocomplete="list"
+          aria-controls="q-results" aria-expanded="false" aria-keyshortcuts="/" />
+        <kbd aria-hidden="true">/</kbd>
+        <ul id="q-results" class="results" role="listbox" aria-label="Search results" hidden></ul>
+      </div>
+      )}
+      <nav class="site-nav" aria-label="Main">
+        <a href={url('/#compare')}>Compare</a>
+        <a href={url('/method/')} aria-current={here === url('/method/') ? 'page' : undefined}>Method</a>
+        <a href={REPO_URL} rel="noopener">GitHub</a>
+      </nav>
+      <a class="btn" href={url('/contribute/')} aria-current={here === url('/contribute/') ? 'page' : undefined}>Suggest<span class="wide">&nbsp;an app</span></a>
+    </div>
   </header>
 
-  <div class="workspace">
-    <nav id="tree" class="tree" aria-label="All apps by category">
-      <p class="tree-head">explorer</p>
+  <div class:list={['shell', { 'is-home': ownSearch }]}>
+    <nav class="side-nav" aria-labelledby="side-h">
+      <Visits n={visits} />
+      <h2 id="side-h">Categories</h2>
       <ul role="list">
-        <li><a href={url('/')} aria-current={here === url('/') ? 'page' : undefined}>README.md</a></li>
-        {clusters.map((c) => {
-          const items = apps.filter((a) => a.data.cluster === c);
-          const cHref = url(`/c/${c}/`);
-          return (
-            <li>
-              <details open>
-                <summary><a href={cHref} aria-current={here === cHref ? 'page' : undefined}>{CLUSTER_LABEL[c]}/</a></summary>
-                <ul role="list">
-                  {items.length === 0 && <li class="empty">(empty)</li>}
-                  {items.map((a) => {
-                    const h = url(`/apps/${a.id}/`);
-                    return <li><a href={h} aria-current={here === h ? 'page' : undefined}>{a.id}.md</a></li>;
-                  })}
-                </ul>
-              </details>
-            </li>
-          );
-        })}
-        <li>
-          <details open>
-            <summary><span>compare/</span></summary>
-            <ul role="list">
-              {compares.map((c) => {
-                const h = url(`/compare/${c.id}/`);
-                return <li><a href={h} aria-current={here === h ? 'page' : undefined}>{c.id}.diff</a></li>;
-              })}
-            </ul>
-          </details>
-        </li>
-        {[['/method/', 'METHOD.md'], ['/about/', 'ABOUT.md'], ['/corrections/', 'CORRECTIONS.md'], ['/contribute/', 'CONTRIBUTE.md']].map(([h, l]) => (
-          <li><a href={url(h)} aria-current={here === url(h) ? 'page' : undefined}>{l}</a></li>
+        <li><a href={url('/')} aria-current={here === url('/') ? 'page' : undefined}><span>All apps</span><span class="num">{apps.length}</span></a></li>
+        {cats.map((c) => (
+          <li>
+            <details name="category" open={category === c.id}>
+              <summary class:list={{ on: category === c.id }}><span>{CLUSTER_LABEL[c.id]}</span><span class="num">{c.items.length}</span></summary>
+              <ul role="list">
+                <li><a href={c.href} aria-current={here === c.href ? 'page' : undefined}>Overview</a></li>
+                {c.items.map((a) => {
+                  const h = url(`/apps/${a.id}/`);
+                  return <li><a href={h} aria-current={here === h ? 'page' : undefined}>{a.data.name}</a></li>;
+                })}
+              </ul>
+            </details>
+          </li>
         ))}
       </ul>
     </nav>
+    <script is:inline>
+      // Before first paint: phones start with every category closed; elsewhere a long list starts at the current app.
+      (() => {
+        const open = document.querySelector('.side-nav details[open]');
+        if (!open) return;
+        if (matchMedia('(max-width: 559px)').matches) { open.open = false; return; }
+        const list = open.querySelector('ul'), now = list.querySelector('[aria-current]');
+        if (now) list.scrollTop += now.getBoundingClientRect().top - list.getBoundingClientRect().top - list.clientHeight / 2;
+      })();
+    </script>
 
-    <main id="main" class="pane" data-pagefind-body={noindex ? undefined : ''}>
-      <slot />
-    </main>
+    <div class="content">
+      {trail.length > 0 && (
+        <div class="crumbs">
+          <nav aria-label="Breadcrumb">
+            <ol role="list">
+              <li><a href={url('/')}>Home</a></li>
+              {trail.map((c, i) => <li>{i === trail.length - 1 ? <span aria-current="page">{c.label}</span> : <a href={url(c.href)}>{c.label}</a>}</li>)}
+            </ol>
+          </nav>
+          <a href={REPO_URL} rel="noopener">GitHub repository</a>
+        </div>
+      )}
+      <main id="main" data-pagefind-body={noindex ? undefined : ''}>
+        <slot />
+      </main>
+      <Improve category={category} />
+    </div>
   </div>
 
-  <div class="cmdbar" role="search">
-    <label for="q" class="prompt">&gt;</label>
-    <input id="q" type="search" autocomplete="off" spellcheck="false"
-      placeholder="search apps, licences, paywalls…" aria-describedby="q-hint"
-      aria-controls="q-results" aria-expanded="false" role="combobox" />
-    <kbd id="q-hint" title="Press / to search">/</kbd>
-    <ul id="q-results" class="results" role="listbox" aria-label="Search results" hidden></ul>
-  </div>
-  <footer class="statusbar">
-    <span>{apps.length} apps</span>
-    <span>last update {built || '—'}</span>
-    <span id="visits" title="Daily visitors added up since 2 January 2027" hidden></span>
-    <span class="hide-sm">no ads · no cookies</span>
-    <span class="hide-sm">↑↓ enter esc</span>
+  <footer class="site-foot">
+    <div class="wrap">
+      <nav aria-label="Categories">
+        <h2>Categories</h2>
+        <ul role="list">{clusters.map((c) => <li><a href={url(`/c/${c}/`)}>{CLUSTER_LABEL[c]}</a></li>)}</ul>
+      </nav>
+      <nav aria-label="Comparisons">
+        <h2>Comparisons</h2>
+        <ul role="list">{compares.map((c) => <li><a href={url(`/compare/${c.id}/`)}>{nameOf(c.data.a.id)} vs {nameOf(c.data.b.id)}</a></li>)}</ul>
+      </nav>
+      <nav aria-label="About this site">
+        <h2>This site</h2>
+        <ul role="list">
+          {[['/about/', 'About'], ['/method/', 'How we check facts'], ['/corrections/', 'Corrections'], ['/contribute/', 'Suggest an app'], ['/changes.xml', 'RSS feed']].map(([h, l]) => <li><a href={url(h)}>{l}</a></li>)}
+          <li><a href={REPO_URL} rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+      <div class="foot-note">
+        <Visits n={visits} />
+        <p>Independent, with no ads and no cookies. Not affiliated with any listed project; product names identify the products only.</p>
+        <p>{apps.length} apps, last updated {built}.</p>
+      </div>
+    </div>
   </footer>
 
   <script>
     import { initShell } from '../shell';
-    initShell();
+    if (document.querySelector('#q')) initShell();
   </script>
   <script>
-    // Anonymous visit count (no cookies). Counts only on the real site; stays hidden if the counter is unreachable.
-    const el = document.getElementById('visits');
-    if (el && location.hostname === 'opensourcealternative.xyz') {
+    // Anonymous visit count (no cookies). Counts only on the real site; elsewhere, or if the counter is
+    // unreachable, the number read at build time stays.
+    if (location.hostname === 'opensourcealternative.xyz') {
       fetch('https://c.opensourcealternative.xyz/', { method: navigator.webdriver ? 'GET' : 'POST' })
         .then((r) => (r.ok ? r.json() : Promise.reject()))
         .then(({ visits }) => {
-          el.textContent = `${visits.toLocaleString('en-US')} ${visits === 1 ? 'visit' : 'visits'}`;
-          el.hidden = false;
+          document.querySelectorAll<HTMLElement>('[data-visits]').forEach((el) => {
+            el.querySelector('strong')!.textContent = visits.toLocaleString('en-US');
+            el.hidden = false;
+          });
         })
         .catch(() => {});
     }

@@ -1,15 +1,17 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Visits from '../components/Visits.astro';
 import SponsorSlot from '../components/SponsorSlot.astro';
-import { BRAND, TAGLINE, url, abs } from '../site';
+import AppRows from '../components/AppRows.astro';
+import { CLUSTER_LABEL, TAGLINE, url, abs } from '../site';
 import { changeLog } from '../changes';
-import { count } from '../github';
-import { repoStats } from '../stats';
+import { visitsAtBuild } from '../visits';
 import { clusters } from '../content.config';
 
 const apps = await getCollection('apps');
-const gh = await repoStats();
+const compares = await getCollection('compare');
+const byId = new Map(apps.map((a) => [a.id, a.data]));
 
 const ordered = clusters.flatMap((c) => apps.filter((a) => a.data.cluster === c).sort((a, b) => a.data.name.localeCompare(b.data.name)));
 const schema = [{
@@ -17,47 +19,129 @@ const schema = [{
   itemListElement: ordered.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.data.name, url: abs(`/apps/${a.id}/`, Astro.site) })),
 }];
 const log = await changeLog(5); // ponytail: newest 5 days; add a full changelog page when history grows
+
+// The hero price tag shows one real paid line. Single sign-on is the paywall most readers recognise.
+const paid = ordered.flatMap((a) => a.data.reality.filter((l) => l.sign === '-').map((l) => ({ app: a.data.name, href: url(`/apps/${a.id}/`), text: l.text })));
+const first = paid.find((p) => /\bSSO\b/.test(p.text)) ?? paid[0];
+const cats = clusters.map((id) => {
+  const items = ordered.filter((a) => a.data.cluster === id);
+  return { id, label: CLUSTER_LABEL[id], items };
+}).filter((c) => c.items.length > 0);
+const facts = apps.reduce((n, { data: d }) => n + d.reality.length
+  + [d.licence, d.requirements, d.running_cost, d.import_path, d.last_release].filter((f) => f.source).length, 0);
 ---
-<Base title="Open source alternatives: what is free when self-hosted" description={`${TAGLINE} ${apps.length} apps checked line by line, every checked fact linked to its source and dated.`} path="README.md" schema={schema}>
-  <p class="eyebrow">README.md · {apps.length} apps · {clusters.length} folders</p>
-  <h1>{BRAND}</h1>
-  <p class="lede">{TAGLINE}</p>
+<Base title="Open source alternatives: what is free when self-hosted" description={`${TAGLINE} ${apps.length} apps checked line by line, every checked fact linked to its source and dated.`} schema={schema} ownSearch>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <h1>Open source is free to self-host. Except for the parts that aren’t.</h1>
+        <p class="lede">We read the licence, docs and pricing pages of {apps.length} apps and wrote down what you get free when you run them yourself, and what still costs money or is missing.</p>
+      </div>
+      {first && (
+        <figure class="tag" data-pagefind-ignore>
+          <figcaption>In <a href={first.href}>{first.app}</a>, this is not free</figcaption>
+          <p>{first.text}</p>
+        </figure>
+      )}
+      <div class="hero-stats">
+      <Visits n={await visitsAtBuild()} />
+      <dl class="stats">
+        <div><dt>apps checked</dt><dd>{apps.length}</dd></div>
+        <div><dt>facts with a source</dt><dd>{facts}</dd></div>
+      </dl>
+      </div>
+    </div>
+  </section>
 
-  <div class="prose">
-    <p>Lists of open source alternatives tell you an app exists. They rarely tell you that single sign-on needs an enterprise licence, or that the "self-hosted" edition drops the feature you came for. Each file here answers that, one app at a time.</p>
-    <p>Every page opens with a <strong>reality check</strong> written like a code diff: <span class="p">+ green lines</span> are what you get free when you run it yourself, <span class="m">− red lines</span> are paid or missing. Each line links to the page it came from and the date we read it. If we have not confirmed something, the page says <span class="unk">not checked yet</span> instead of guessing.</p>
-  </div>
+  <section id="apps" class="wrap browse" aria-label="Browse apps">
+    <div class="list">
+      <div class="filter">
+        <label for="filter">Find an app</label>
+        <input id="filter" type="search" autocomplete="off" spellcheck="false" placeholder="Try Jira, CRM or SSO" aria-keyshortcuts="/" />
+      </div>
+      <div class="list-head">
+        <p id="found" role="status">Showing all {apps.length} apps</p>
+        <p class="key"><span><i class="is-free" aria-hidden="true"></i> Free when you host it</span><span><i class="is-paid" aria-hidden="true"></i> Paid or missing</span></p>
+      </div>
+      {cats.map((c) => (
+        <section class="group" data-group={c.id} aria-labelledby={`cat-${c.id}`}>
+          <h3 id={`cat-${c.id}`}><a href={url(`/c/${c.id}/`)}>{c.label}</a></h3>
+          <AppRows apps={c.items} heading="h4" />
+        </section>
+      ))}
+      <p id="none" class="none" hidden>No app matches that yet. Try another word, or <a href={url('/contribute/')}>suggest an app</a>.</p>
+    </div>
+  </section>
 
-  <h2>index</h2>
-  <div class="scroll"><table class="rows stack">
-    <thead><tr><th scope="col">file</th><th scope="col">replaces</th><th scope="col">licence</th><th scope="col">free</th><th scope="col">paid/missing</th><th scope="col">stars</th><th scope="col">open issues</th></tr></thead>
-    <tbody>{ordered.map((a) => (
-      <tr>
-        <td data-label="file"><a href={url(`/apps/${a.id}/`)}><span class="muted">{a.data.cluster}/</span>{a.id}.md</a></td>
-        <td data-label="replaces">{a.data.replaces.join(', ')}</td>
-        <td data-label="licence">{a.data.licence.kind}</td>
-        <td class="p n" data-label="free">+{a.data.reality.filter((l) => l.sign === '+').length}</td>
-        <td class="m n" data-label="paid/missing">−{a.data.reality.filter((l) => l.sign === '-').length}</td>
-        <td class="n" data-label="stars">{gh.get(a.data.repo) ? count(gh.get(a.data.repo)!.stars) : '–'}</td>
-        <td class="n" data-label="open issues">{gh.get(a.data.repo)?.openIssues != null ? count(gh.get(a.data.repo)!.openIssues!) : '–'}</td>
-      </tr>))}
-    </tbody>
-  </table></div>
+  <section class="call">
+    <div class="wrap">
+      <div>
+        <h2>Know an app we missed?</h2>
+        <p>Fill in a short form and GitHub opens the pull request for you. Once a maintainer has read your sources, it is live here.</p>
+      </div>
+      <a class="btn big" href={url('/contribute/')}>Suggest an app</a>
+    </div>
+  </section>
 
   <SponsorSlot />
 
-  <h2>recently changed</h2>
-  <p class="muted">Also as a feed: <a href={url('/changes.xml')}>changes.xml</a> (RSS).</p>
-  <div class="log">
-    {log.map((d) => (
-      <section aria-labelledby={`d-${d.date}`}>
-        <h3 id={`d-${d.date}`}><time datetime={d.date}>{d.date}</time> <span class="muted">· {d.lines.length} {d.lines.length === 1 ? 'change' : 'changes'}</span></h3>
-        <ul role="list">
-          {d.lines.map((l) => <li><a href={l.href}>{l.label}</a> <span class="muted">— {l.what}</span></li>)}
-        </ul>
-      </section>
-    ))}
+  <section id="compare" class="band">
+    <div class="wrap block">
+      <h2>Torn between two?</h2>
+      <ul class="versus" role="list">
+        {compares.map((c) => (
+          <li><a href={url(`/compare/${c.id}/`)}><span>{byId.get(c.data.a.id)!.name}</span> <span class="vs">vs</span> <span>{byId.get(c.data.b.id)!.name}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap block duo">
+    <section>
+      <h2>How to read a page</h2>
+      <div class="prose">
+        <p>Most lists tell you an app exists. They rarely tell you that single sign-on needs an enterprise licence, or that the self-hosted edition drops the feature you came for.</p>
+        <p>Every line here links the page it came from and the date we read it. If we have not confirmed something, it says “not checked yet” instead of guessing.</p>
+        <p><a href={url('/method/')}>How we check facts</a></p>
+      </div>
+    </section>
+    <section>
+      <h2>Recently changed</h2>
+      <div class="log">
+        {log.map((d) => (
+          <section aria-labelledby={`d-${d.date}`}>
+            <h3 id={`d-${d.date}`}><time datetime={d.date}>{d.date}</time></h3>
+            <ul role="list">{d.lines.map((l) => <li><a href={l.href}>{l.label}</a> <span class="muted">{l.what}</span></li>)}</ul>
+          </section>
+        ))}
+      </div>
+      <p><a href={url('/changes.xml')}>Follow changes by RSS</a></p>
+    </section>
   </div>
 
-  <p class="note">Independent. Not affiliated with any listed project; product names identify the products only. No ads, no cookies. Read <a href={url('/method/')}>METHOD.md</a> for how facts are checked.</p>
+  <script>
+    // Narrows the list while typing.
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+    const input = document.querySelector<HTMLInputElement>('#filter')!;
+    const found = document.getElementById('found')!;
+    const all = found.textContent;
+    const show = () => {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let n = 0;
+      for (const g of groups) {
+        const rows = [...g.querySelectorAll<HTMLElement>('.app')];
+        rows.forEach((r) => { r.hidden = !words.every((w) => r.dataset.find!.includes(w)); });
+        const hits = rows.filter((r) => !r.hidden).length;
+        g.hidden = hits === 0;
+        n += hits;
+      }
+      found.textContent = words.length ? `${n} ${n === 1 ? 'app' : 'apps'} for “${input.value.trim()}”` : all;
+      document.getElementById('none')!.hidden = n > 0;
+    };
+    input.addEventListener('input', show);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !(e.target as HTMLElement).closest('input, textarea, select')) { e.preventDefault(); input.focus(); }
+    });
+    if (input.value) show(); // text restored by the browser's back button
+  </script>
 </Base>

@@ -1,15 +1,154 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { BRAND, REPO_ISSUES, REPO_URL } from '../site';
+import { clusters } from '../content.config';
+import { BRAND, CLUSTER_LABEL, LICENCE_LABEL, REPO_ISSUES, REPO_URL, url } from '../site';
+const apps = (await getCollection('apps')).map((a) => ({ id: a.id, name: a.data.name, repo: a.data.repo, href: url(`/apps/${a.id}/`) }));
+const kinds = ['osi', 'open-core', 'source-available'];
+const wanted = `${REPO_ISSUES}?q=${encodeURIComponent('is:issue is:open label:"help wanted"')}`;
 ---
-<Base title="Contribute" description={`Add an open source app to ${BRAND} or fix a fact: send a pull request on GitHub. Listing is free and every claim needs a source.`}
-  path="CONTRIBUTE.md" trail={[{ label: 'CONTRIBUTE.md', name: 'Contribute', href: '/contribute/' }]}>
-  <h1>CONTRIBUTE.md</h1>
-  <p class="lede">Anyone can add an app or fix a fact with a pull request. Listing is free.</p>
-  <div class="prose">
-    <p><strong>Add an app.</strong> Copy the <a href={`${REPO_URL}/blob/main/src/data/apps/EXAMPLE.yaml.txt`} rel="noopener">example file</a>, fill it in as <code>src/data/apps/your-app.yaml</code> and open a pull request. The <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} rel="noopener">contribution guide</a> has the steps.</p>
-    <p><strong>Fix a fact or suggest an app.</strong> <a href={REPO_ISSUES} rel="noopener">Open an issue</a> if you would rather not write the file.</p>
-    <p><strong>What happens next.</strong> An automatic check builds your change, and a maintainer reads the sources. Once merged, it is published on this site automatically.</p>
-    <p><strong>Rules.</strong> Every claim links the project's own page and the date you read it. Write in your own words. No one can pay to be listed, ranked higher or described differently.</p>
+<Base title="Suggest an app" description={`Add an open source app to ${BRAND} or fix a fact: fill in a short form and GitHub opens the pull request. Listing is free, every claim needs a source.`}
+  trail={[{ label: 'Suggest an app', href: '/contribute/' }]}>
+  <div class="wrap page">
+    <h1>Suggest an app</h1>
+    <p class="lede">Fill this in and we write the file for you. GitHub then opens it as a pull request under your name. Listing is free.</p>
+
+    <div class="split">
+      <form id="suggest" class="form" data-repo={REPO_URL} data-apps={JSON.stringify(apps)}>
+        <fieldset>
+          <legend>The app</legend>
+          <div class="pair-f">
+            <label>App name <input name="name" required maxlength="60" autocomplete="off" /></label>
+            <label>Category
+              <select name="cluster" required>
+                <option value="">Choose one</option>
+                {clusters.map((c) => <option value={c}>{CLUSTER_LABEL[c]}</option>)}
+              </select>
+            </label>
+          </div>
+          <label>Paid products it replaces <input name="replaces" required maxlength="120" placeholder="DocuSign, Calendly" autocomplete="off" /></label>
+          <label>What it does, in one sentence of your own <input name="summary" required maxlength="200" autocomplete="off" /></label>
+          <div class="pair-f">
+            <label>Website <input name="website" type="url" required pattern="https://.+" title="A link that starts with https://" placeholder="https://" /></label>
+            <label>Source code <input name="repo" type="url" required pattern="https://.+" title="A link that starts with https://" placeholder="https://github.com/" /></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Its licence</legend>
+          <div class="pair-f">
+            <label>Licence name <input name="licence" required maxlength="160" placeholder="AGPL-3.0" autocomplete="off" /></label>
+            <label>Type
+              <select name="kind" required>
+                <option value="">Choose one</option>
+                {kinds.map((k) => <option value={k}>{LICENCE_LABEL[k]}</option>)}
+              </select>
+            </label>
+          </div>
+          <label>Link to the licence <input name="licenceSource" type="url" required pattern="https://.+" title="A link that starts with https://" placeholder="https://" /></label>
+          <p class="small muted"><a href={url('/method/#licence-types')}>What the types mean</a></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>What is free, and what is not?</legend>
+          <p class="muted">At least three facts, each with the project’s own page that says so.</p>
+          <div id="lines">
+            {['+', '+', '-'].map((sign, i) => (
+              <div class="line" role="group" aria-label={`Fact ${i + 1}`}>
+                <label>When you host it
+                  <select name="sign"><option value="+" selected={sign === '+'}>Free</option><option value="-" selected={sign === '-'}>Paid or missing</option></select>
+                </label>
+                <label>Fact <input name="text" required maxlength="200" placeholder={sign === '-' ? 'Single sign-on needs a paid licence' : 'Unlimited users'} autocomplete="off" /></label>
+                <label>Link <input name="source" type="url" required pattern="https://.+" title="A link that starts with https://" placeholder="https://" /></label>
+              </div>
+            ))}
+          </div>
+          <button class="btn quiet" type="button" id="add-line">Add another fact</button>
+        </fieldset>
+
+        <p id="suggest-msg" class="form-msg" role="alert" hidden></p>
+        <p class="actions"><button class="btn big" type="submit">Continue on GitHub</button></p>
+        <p class="small muted">Opens GitHub in a new tab with the file filled in. You need a free GitHub account. Nothing you type here is stored by this site.</p>
+        <noscript><p class="form-msg">This form needs JavaScript. You can <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}>add the file by hand</a> instead.</p></noscript>
+      </form>
+
+      <aside>
+        <section>
+          <h2>What happens next</h2>
+          <ol class="steps">
+            <li>On GitHub, press “Propose changes”, then “Create pull request”.</li>
+            <li>Automatic checks read your file.</li>
+            <li>A maintainer opens your sources.</li>
+            <li>Once merged, the app is live here.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Short on time?</h2>
+          <ul class="links" role="list">
+            <li><a href={`${REPO_ISSUES}/new?template=add-app.yml`} rel="noopener">Just name an app</a> and someone else can research it</li>
+            <li><a href={wanted} rel="noopener">Pick up an app</a> that someone asked for</li>
+            <li><a href={`${REPO_ISSUES}/new?template=correction.yml`} rel="noopener">Report a wrong fact</a></li>
+          </ul>
+        </section>
+        <section>
+          <h2>Rules</h2>
+          <p>Every claim links the project's own page and the date you read it. Write in your own words. No one can pay to be listed, ranked higher or described differently.</p>
+          <p>Missing a category, or adding a comparison? See the <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} rel="noopener">contribution guide</a>.</p>
+        </section>
+      </aside>
+    </div>
   </div>
+
+  <script>
+    import { slug, toYaml, newFileUrl } from '../suggest';
+    const form = document.querySelector<HTMLFormElement>('#suggest')!;
+    const lines = document.getElementById('lines')!;
+    const msg = document.getElementById('suggest-msg')!;
+    const known: { id: string; name: string; repo: string; href: string }[] = JSON.parse(form.dataset.apps!);
+
+    // Category pages link here with ?category=crm
+    const want = new URLSearchParams(location.search).get('category');
+    const cluster = form.elements.namedItem('cluster') as HTMLSelectElement;
+    if (want && [...cluster.options].some((o) => o.value === want)) cluster.value = want;
+
+    document.getElementById('add-line')!.addEventListener('click', () => {
+      const row = lines.firstElementChild!.cloneNode(true) as HTMLElement;
+      row.setAttribute('aria-label', `Fact ${lines.children.length + 1}`);
+      row.querySelectorAll('input').forEach((i) => { i.value = ''; i.placeholder = i.type === 'url' ? 'https://' : ''; });
+      lines.append(row);
+      row.querySelector('select')!.focus();
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      msg.hidden = true;
+      const f = new FormData(form);
+      const get = (k: string) => String(f.get(k) ?? '');
+      const all = (k: string) => f.getAll(k).map(String);
+      const id = slug(get('name'));
+      const plain = (u: string) => u.trim().toLowerCase().replace(/(\.git)?\/*$/, '');
+      const dupe = known.find((a) => a.id === id || a.name.toLowerCase() === get('name').trim().toLowerCase() || plain(a.repo) === plain(get('repo')));
+      if (dupe) {
+        const a = Object.assign(document.createElement('a'), { href: dupe.href, textContent: dupe.name });
+        msg.replaceChildren(a, ' is already listed. To improve it, send a pull request on GitHub.');
+        msg.hidden = false;
+        return;
+      }
+      if (!id || !get('replaces').replace(/[\s,]/g, '')) {
+        msg.textContent = id ? 'Name at least one paid product it replaces.' : 'Use at least one Latin letter or digit in the app name; it becomes the page address.';
+        msg.hidden = false;
+        return;
+      }
+      const texts = all('text');
+      const sources = all('source');
+      const d = new Date();
+      const today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+      const yaml = toYaml({
+        name: get('name'), cluster: get('cluster'), replaces: get('replaces'), summary: get('summary'), website: get('website'), repo: get('repo'),
+        licence: { value: get('licence'), kind: get('kind'), source: get('licenceSource') },
+        lines: all('sign').map((sign, i) => ({ sign, text: texts[i], source: sources[i] })),
+      }, today);
+      window.open(newFileUrl(form.dataset.repo!, id, yaml), '_blank', 'noopener');
+    });
+  </script>
 </Base>

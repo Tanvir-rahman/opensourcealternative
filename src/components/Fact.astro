@@ -5,5 +5,5 @@ const { f } = Astro.props;
 const host = f.source ? new URL(f.source).hostname.replace(/^www\./, '') : '';
 ---
 {f.value === NOT_CHECKED
-  ? <span class="unk">not checked yet</span>
-  : <><span>{f.value}</span><span class="src"><a href={f.source} rel="noopener">{host} ↗</a> · {f.checked}</span></>}
+  ? <span class="unk">Not checked yet</span>
+  : <><span>{f.value}</span><span class="src" data-pagefind-ignore><a href={f.source} rel="noopener">{host}</a>, read {f.checked}</span></>}

@@ -1,6 +1,7 @@
 name: Suggest an app
 description: Propose an open source app to add
 title: "Add: "
+labels: [help wanted] # the site links this list as "apps someone asked for"
 body:
   - type: input
     attributes: { label: App name and repository URL }

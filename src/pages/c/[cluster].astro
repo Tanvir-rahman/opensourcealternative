@@ -2,18 +2,18 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { clusters } from '../../content.config';
-import { url, abs, HUB_MIN } from '../../site';
-import { count } from '../../github';
-import { repoStats } from '../../stats';
+import AppRows from '../../components/AppRows.astro';
+import { CLUSTER_LABEL, url, abs, HUB_MIN } from '../../site';
 
 export function getStaticPaths() {
   return clusters.map((cluster) => ({ params: { cluster } }));
 }
 const { cluster } = Astro.params;
 const apps = (await getCollection('apps')).filter((a) => a.data.cluster === cluster).sort((a, b) => a.data.name.localeCompare(b.data.name));
-const gh = await repoStats();
+const compares = (await getCollection('compare')).filter((c) => apps.some((a) => a.id === c.data.a.id));
+const nameOf = new Map(apps.map((a) => [a.id, a.data.name]));
 const replaces = [...new Set(apps.flatMap((a) => a.data.replaces))];
-// Plain-English category name for titles and the opening sentence (the slug stays in the folder label).
+// Plain-English category name for titles and the opening sentence.
 const NOUN: Record<string, string> = {
   'e-signature': 'e-signature', scheduling: 'scheduling', 'support-chat': 'support chat', crm: 'CRM', forms: 'form builder', 'project-tracking': 'project tracking',
 };
@@ -29,33 +29,28 @@ const schema = [{
   itemListElement: apps.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a.data.name, url: abs(`/apps/${a.id}/`, Astro.site) })),
 }];
 ---
-<Base title={title} description={`${heading}: ${apps.length ? `${list(apps.map((a) => a.data.name))} compared on` : ''} what each charges for when self-hosted, licence and last update, with sources.`}
-  path={`${cluster}/`} noindex={apps.length < HUB_MIN} schema={schema} trail={[{ label: cluster, href: `/c/${cluster}/` }]}>
-  <p class="eyebrow">{cluster}/ · {apps.length} files</p>
-  <h1>{heading}</h1>
-  {apps.length > 0 && (
-    <p class="lede">
-      {list(apps.map((a) => a.data.name))} {apps.length > 1 ? 'are' : 'is'} open source {noun} {apps.length > 1 ? 'apps' : 'app'} you can host yourself instead of {list(replaces, 'or')}.
-      {osi.length > 0 && ` ${list(osi)} ${osi.length > 1 ? 'are' : 'is'} fully open source.`}
-      {core.length > 0 && ` ${list(core)} ${core.length > 1 ? 'are' : 'is'} open core: some features stay paid even when self-hosted.`}
-      {' '}Green count = free when you host it; red = paid or missing.
-    </p>
-  )}
-  {apps.length === 0 ? <p class="muted">Nothing checked in this folder yet.</p> : (
-    <div class="scroll"><table class="rows stack">
-      <thead><tr><th scope="col">file</th><th scope="col">replaces</th><th scope="col">licence</th><th scope="col">free</th><th scope="col">paid/missing</th><th scope="col">stars</th><th scope="col">open issues</th><th scope="col">updated</th></tr></thead>
-      <tbody>{apps.map((a) => (
-        <tr>
-          <td data-label="file"><a href={url(`/apps/${a.id}/`)}>{a.id}.md</a></td>
-          <td data-label="replaces">{a.data.replaces.join(', ')}</td>
-          <td data-label="licence">{a.data.licence.kind}</td>
-          <td class="p n" data-label="free">+{a.data.reality.filter((l) => l.sign === '+').length}</td>
-          <td class="m n" data-label="paid/missing">−{a.data.reality.filter((l) => l.sign === '-').length}</td>
-          <td class="n" data-label="stars">{gh.get(a.data.repo) ? count(gh.get(a.data.repo)!.stars) : '–'}</td>
-          <td class="n" data-label="open issues">{gh.get(a.data.repo)?.openIssues != null ? count(gh.get(a.data.repo)!.openIssues!) : '–'}</td>
-          <td class="muted n" data-label="updated">{a.data.updated}</td>
-        </tr>))}
-      </tbody>
-    </table></div>
-  )}
+<Base title={title} category={cluster} description={`${heading}: ${apps.length ? `${list(apps.map((a) => a.data.name))} compared on` : ''} what each charges for when self-hosted, licence and last update, with sources.`}
+  noindex={apps.length < HUB_MIN} schema={schema} trail={[{ label: CLUSTER_LABEL[cluster!], href: `/c/${cluster}/` }]}>
+  <div class="wrap page">
+    <h1>{heading}</h1>
+    {apps.length > 0 && (
+      <p class="lede">
+        {list(apps.map((a) => a.data.name))} {apps.length > 1 ? 'are' : 'is'} open source {noun} {apps.length > 1 ? 'apps' : 'app'} you can host yourself instead of {list(replaces, 'or')}.
+        {osi.length > 0 && ` ${list(osi)} ${osi.length > 1 ? 'are' : 'is'} fully open source.`}
+        {core.length > 0 && ` ${list(core)} ${core.length > 1 ? 'are' : 'is'} open core: some features stay paid even when self-hosted.`}
+      </p>
+    )}
+    {apps.length === 0 ? <p class="muted">No apps checked in this category yet. <a href={url('/contribute/')}>Add one</a>.</p> : (
+      <>
+        <p class="key"><span><i class="is-free" aria-hidden="true"></i> Free when you host it</span><span><i class="is-paid" aria-hidden="true"></i> Paid or missing</span></p>
+        <AppRows apps={apps} />
+      </>
+    )}
+    {compares.length > 0 && (
+      <section>
+        <h2>Side by side</h2>
+        <ul class="links" role="list">{compares.map((c) => <li><a href={url(`/compare/${c.id}/`)}>{nameOf.get(c.data.a.id)} vs {nameOf.get(c.data.b.id)}</a></li>)}</ul>
+      </section>
+    )}
+  </div>
 </Base>

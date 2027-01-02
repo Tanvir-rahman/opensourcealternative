@@ -1,0 +1,9 @@
+---
+// The visit total. Hidden only when no number could be read at all.
+interface Props { n: number | null }
+const { n } = Astro.props;
+---
+<p class="visits" data-visits data-pagefind-ignore hidden={n === null}>
+  <strong>{n?.toLocaleString('en-US')}</strong>
+  <span>visitors so far <small>Each person counts once a day</small></span>
+</p>

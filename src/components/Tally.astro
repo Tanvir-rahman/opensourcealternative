@@ -1,0 +1,11 @@
+---
+// One mark per checked line: green square = free when self-hosted, yellow price tag = paid or missing.
+interface Props { lines: { sign: '+' | '-' }[] }
+const { lines } = Astro.props;
+const free = lines.filter((l) => l.sign === '+').length;
+const paid = lines.length - free;
+---
+<span class="tally">
+  <span class="marks" aria-hidden="true">{Array.from({ length: free }, () => <i class="is-free"></i>)}{Array.from({ length: paid }, () => <i class="is-paid"></i>)}</span>
+  <span class="tally-text">{free} free, {paid} paid or missing</span>
+</span>

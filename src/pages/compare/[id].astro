@@ -2,8 +2,10 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Fact from '../../components/Fact.astro';
-import Diff from '../../components/Diff.astro';
-import { url, abs, BRAND } from '../../site';
+import Ledger from '../../components/Ledger.astro';
+import RepoStats from '../../components/RepoStats.astro';
+import Tally from '../../components/Tally.astro';
+import { CLUSTER_LABEL, url, abs, BRAND } from '../../site';
 
 export async function getStaticPaths() {
   return (await getCollection('compare')).map((c) => ({ params: { id: c.id }, props: { c } }));
@@ -12,10 +14,9 @@ const { c } = Astro.props as { c: CollectionEntry<'compare'> };
 const a = (await getEntry(c.data.a))!;
 const b = (await getEntry(c.data.b))!;
 const rows = [
-  ['licence', 'licence'], ['requirements', 'requirements'], ['running cost / mo', 'running_cost'],
-  ['import path', 'import_path'], ['last release', 'last_release'],
+  ['Licence', 'licence'], ['Requirements', 'requirements'], ['Monthly running cost', 'running_cost'],
+  ['Import path', 'import_path'], ['Last release', 'last_release'],
 ] as const;
-const paid = (x: typeof a) => x.data.reality.filter((l) => l.sign === '-').length;
 const title = `${a.data.name} vs ${b.data.name} (self-hosted)`;
 const page = abs(`/compare/${c.id}/`, Astro.site);
 const org = { '@id': `${abs('/', Astro.site)}#org` };
@@ -26,37 +27,37 @@ const schema = [{
   about: [a, b].map((x) => ({ '@type': 'SoftwareApplication', name: x.data.name, url: x.data.website })),
 }];
 ---
-<Base title={title} schema={schema} ogType="article"
-  trail={[{ label: a.data.cluster, href: `/c/${a.data.cluster}/` }, { label: `${c.id}.diff`, name: `${a.data.name} vs ${b.data.name}`, href: `/compare/${c.id}/` }]}
-  description={`${a.data.name} vs ${b.data.name} when self-hosted: paid features, licence, requirements and release activity side by side, with sources.`}
-  path={`compare/${c.id}.diff`}>
-  <p class="eyebrow">compare · {a.data.cluster} · updated {c.data.updated}</p>
-  <h1 data-pagefind-meta="title">{a.data.name} vs {b.data.name}</h1>
-  <div class="verdict prose"><p>{c.data.verdict}</p></div>
+<Base title={title} category={a.data.cluster} schema={schema} ogType="article"
+  trail={[{ label: CLUSTER_LABEL[a.data.cluster], href: `/c/${a.data.cluster}/` }, { label: `${a.data.name} vs ${b.data.name}`, href: `/compare/${c.id}/` }]}
+  description={`${a.data.name} vs ${b.data.name} when self-hosted: paid features, licence, requirements and release activity side by side, with sources.`}>
+  <div class="wrap page">
+    <h1 data-pagefind-meta="title">{a.data.name} vs {b.data.name}</h1>
+    <p class="lede">{c.data.verdict}</p>
+    <p class="muted small">Updated {c.data.updated}</p>
 
-  <h2>which should you pick?</h2>
-  <dl class="facts">
-    <dt><a href={url(`/apps/${a.id}/`)}>{a.data.name}</a> if</dt><dd>{c.data.pick_a_if}</dd>
-    <dt><a href={url(`/apps/${b.id}/`)}>{b.data.name}</a> if</dt><dd>{c.data.pick_b_if}</dd>
-  </dl>
+    <div class="pair">
+      {[{ x: a, why: c.data.pick_a_if }, { x: b, why: c.data.pick_b_if }].map(({ x, why }) => (
+        <section aria-label={x.data.name}>
+          <header>
+            <h2><a href={url(`/apps/${x.id}/`)}>{x.data.name}</a></h2>
+            <Tally lines={x.data.reality} />
+            <RepoStats repo={x.data.repo} />
+          </header>
+          <p class="why"><strong>Pick {x.data.name} if</strong> {why}</p>
+          <Ledger name={x.data.name} lines={x.data.reality} />
+        </section>
+      ))}
+    </div>
 
-  <h2>what is free and what is paid in each?</h2>
-  <div class="two">
-    <Diff id={a.id} lines={a.data.reality} compact />
-    <Diff id={b.id} lines={b.data.reality} compact />
-  </div>
-
-  <h2>licence, requirements and cost, side by side</h2>
-  <div class="scroll">
-    <table class="rows stack">
-      <thead><tr><th scope="col">field</th><th scope="col">{a.data.name}</th><th scope="col">{b.data.name}</th></tr></thead>
+    <h2>Licence, requirements and cost</h2>
+    <table class="rows">
+      <thead><tr><td></td><th scope="col">{a.data.name}</th><th scope="col">{b.data.name}</th></tr></thead>
       <tbody>
-        <tr><th scope="row" class="muted">paid or missing</th><td class="m n" data-label={a.data.name}>{paid(a)} of {a.data.reality.length}</td><td class="m n" data-label={b.data.name}>{paid(b)} of {b.data.reality.length}</td></tr>
         {rows.map(([label, k]) => (
-          <tr><th scope="row" class="muted">{label}</th><td data-label={a.data.name}><Fact f={a.data[k]} /></td><td data-label={b.data.name}><Fact f={b.data[k]} /></td></tr>
+          <tr><th scope="row">{label}</th><td data-label={a.data.name}><Fact f={a.data[k]} /></td><td data-label={b.data.name}><Fact f={b.data[k]} /></td></tr>
         ))}
       </tbody>
     </table>
+    <p class="note">Counts show only what we checked, not every feature. Sources and dates are on each line; see <a href={url('/method/')}>how we check facts</a>. Not affiliated with either project.</p>
   </div>
-  <p class="note">Counts show only what we checked, not every feature. Sources and dates are on each line; see <a href={url('/method/')}>METHOD.md</a>. Not affiliated with either project.</p>
 </Base>

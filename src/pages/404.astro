@@ -2,8 +2,10 @@
 import Base from '../layouts/Base.astro';
 import { url } from '../site';
 ---
-<Base title="Not found" description="File not found." path="404" noindex>
-  <h1>404</h1>
-  <p class="lede">fatal: path not found in this repo.</p>
-  <p><a href={url('/')}>cd ~</a> or press <kbd>/</kbd> to search.</p>
+<Base title="Not found" description="Page not found." noindex>
+  <div class="wrap page">
+    <h1>This page does not exist</h1>
+    <p class="lede">The address may be mistyped, or the page may have moved.</p>
+    <p><a class="btn" href={url('/#apps')}>See all apps</a></p>
+  </div>
 </Base>
